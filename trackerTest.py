@@ -16,7 +16,7 @@ def on_message(client, userdata, msg):
     print("Message received")
     topic = msg.topic #find topic for debugging
     try: #allows testing a block of code and gives error responses
-        data = json.loads(msg.payload.decode("utf8")) #utf8 is a file format, decodes so it is can be manipulated
+        data = json.loads(msg.payload.decode("utf8")) #utf8 is a file format, decodes so it can be manipulated
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%hM:%S') #finds the time the tracker update is sent.
 
         #finding which tracker sent the information
