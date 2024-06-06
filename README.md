@@ -11,6 +11,8 @@ This will then download all of the python files and allows you to make sure you 
 
 Make sure to keep your new repository updated, to do this run "git pull", please do this before you try and make changes.
 
+If you are adding a new file you have to make sure you have run "git add *file name*"
+
 To make changes you run "git commit" you will then be told to give a message for the commit (please give it a sensible name which reflects the purpose of the commit and what you have done, do not use I, use your name such as "Jamie added function for failed connections")
 
 Once you have made your commits, to send it to the github repository, run the command "git push" this pushes all the commits you have made onto the github repository. After you have done this, other members of the group can do "git pull" to see the changes that you made. 
