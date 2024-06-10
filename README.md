@@ -18,4 +18,5 @@ To make changes you run "git commit" you will then be told to give a message for
 Once you have made your commits, to send it to the github repository, run the command "git push" this pushes all the commits you have made onto the github repository. After you have done this, other members of the group can do "git pull" to see the changes that you made. 
 
 list of libraries used (you will need to run pip3 install ******):
--paho mqtt
+- paho mqtt
+- cryptocode
