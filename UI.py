@@ -1,0 +1,69 @@
+#kivy imports
+from kivy.lang import Builder
+from kivymd.tools.hotreload.app import MDApp
+from kivymd.uix.screenmanager import MDScreenManager
+from kivymd.uix.screen import MDScreen
+from kivymd.uix.card import MDCard
+from kivymd.uix.navigationdrawer import *
+from kivymd.uix.label import MDLabel
+from kivymd.uix.textfield.textfield import *
+from kivymd.uix.list import MDListItem
+from kivymd.uix.appbar import *
+from kivymd.uix.boxlayout import MDBoxLayout
+from kivy_garden.mapview import *
+from kivymd.uix.button import *
+
+
+#mqtt imports
+import paho.mqtt.client as mqtt
+import json
+
+# screen definitions
+class LoginScreen(MDScreen):
+    pass
+
+class HomeScreen(MDScreen):
+    pass
+
+class SettingsScreen(MDScreen):
+    pass
+
+class TrackerScreen(MDScreen):
+    pass
+
+class CameraScreen(MDScreen):
+    pass
+
+class LockScreen(MDScreen):
+    pass
+
+class AboutScreen(MDScreen):
+    pass
+
+class AccountScreen(MDScreen):
+    pass
+
+# main app
+class GMMCO(MDApp):
+    def build_app(self, first=False):
+        self.theme_cls.theme_style = 'Dark'
+        self.theme_cls.theme_palette = 'BlueGray'
+        return Builder.load_file('UX.kv')
+    
+    def on_start(self):
+        pass
+    
+    def login(self):
+        pass
+
+    def clear(self):
+        #self.root.ids.screen_manager.login.ids.username.text = ''
+        #self.root.ids.screen_manager.login.ids.password.text = ''
+        pass
+        
+
+    def trackLoc(self):
+        pass
+
+
+GMMCO().run()
