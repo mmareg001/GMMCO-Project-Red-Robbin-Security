@@ -1,55 +1,58 @@
 import paho.mqtt.client as mqtt
 import json
-import cryptocode # library for encoding/decoding
 import sqlite3
 from EncryptionCode import *
 import time
 
 # code for creating database tables
 
-#conn = sqlite3.connect("GMMCO-Project/HubDatabase")
-#cursor = conn.cursor()
+conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+cursor = conn.cursor()
 
-#sql = '''CREATE TABLE User(
+#sql = '''CREATE TABLE UserTable(
 #    USERNAME CHAR(30) NOT NULL,
 #    PASSWORD CHAR(60) NOT NULL
 #)'''
 #cursor.execute(sql)
 
+
 # device classes including child classes
+class Devices(): 
+    def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState): 
+        self.DeviceID = DeviceID 
+        self.DeviceName = DeviceName 
+        self.DeviceTopic = DeviceTopic 
+        self.PowerState = PowerState 
 
-class Devices(): # A class for all of the devices
-    def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState): # constructor for all devices
-        self.DeviceID = DeviceID # unique id for the device
-        self.DeviceName = DeviceName # name of the device
-        self.DeviceTopic = DeviceTopic # topic for mqtt
-        self.PowerState = PowerState # is the power on y/n
-
-class Trackers(Devices): # Child of the devices class, specialised for trackers
-    def __init__(self, DeviceID, DeviceName, DeviceTopic, Muted, Distance):
-        Devices.__init__(self, DeviceID, DeviceName, DeviceTopic, PowerState) # calling the constructor from the devices class
-        self.Muted = Muted
+class Trackers(Devices): 
+    def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState, Muted, Distance):
+        super().__init__(DeviceID, DeviceName, DeviceTopic, PowerState)
+        self.isMuted = Muted
         self.Distance = Distance
 
 class Alarm(Devices):
     def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState, IntruderState):
-        Devices.__init__(self, DeviceID, DeviceName, DeviceTopic, PowerState)
-        self.IntruderState = IntruderState # has an intruder been detected y/n
+        super().__init__(DeviceID, DeviceName, DeviceTopic, PowerState)
+        self.IntruderState = IntruderState 
 
 class Cameras(Devices):
     def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState):
-        Devices.__init__(self, DeviceID, DeviceName, DeviceTopic, PowerState)
+        super().__init__(DeviceID, DeviceName, DeviceTopic, PowerState)
 
 class Locks(Devices):
     def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState):
-        Devices.__init__(self, DeviceID, DeviceName, DeviceTopic, PowerState)
+        super().__init__(DeviceID, DeviceName, DeviceTopic, PowerState)
 
 # program classes
-class UserProgram():
+class Program():
     def __init__(self):
-        #self.Username = get username from database
-        #self.Password = get Password from database (decode it)
-        self.Password = "Hello"
+        self.isConnected = False
+
+class UserProgram(Program):
+    def __init__(self):
+        super().__init__()
+        # Assuming fetching from the database
+        self.Username, self.Password = self.fetch_user_credentials()
         self.isAuthed = False
     
     def verifyLogin(self, client, userdata, msg):
@@ -62,9 +65,17 @@ class UserProgram():
             self.isAuthed = True
         else:
             client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
-    
 
-
+    def fetch_user_credentials(self):
+        conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+        cursor = conn.cursor()
+        cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
+        result = cursor.fetchone()
+        conn.close()
+        if result:
+            return result[0], decryptVar(result[1])  # Using decryptVar instead of cryptocode
+        else:
+            return None, None
 
 # mqtt methods
 
@@ -76,13 +87,16 @@ def on_connect(client, userdata, flags, rc): #function used when the client esta
     else:
         print("Bad connection, returned code =", rc) #if failed connection gives value description
 
-def on_message(client, userdata, msg): # on message method, runs function depending on topic
-    topic = msg.topic #find topic for debugging
+def on_message(client, userdata, msg):
+    topic = msg.topic # find topic for debugging
+    topicSplit = topic.split("/")
     if topic == "GMMCO/User/Verification": # checks the topic and follows depending on what it is 
         print("Message received")
-        User.verifyLogin(client,userdata,msg) # runs the verify password function
+        UserProgramInstance.verifyLogin(client, userdata, msg) # runs the verify password function
+    elif topicSplit[-1] == "PingResponse":
+        PingResponse(topicSplit[1])
     else:
-        print(topic) # prints the topic, this is for debugging
+        print("Unhandled topic:", topic) # prints the topic, this is for debugging
 
 def on_publish(client,userdata,rc): # on publish method, for checking
     print("Message sent")
@@ -93,20 +107,30 @@ def on_publish(client,userdata,rc): # on publish method, for checking
 
 # program functions
 
-    
-
-
-
-
-
-
+def PingResponse(topic):
+    if topic == "User":
+        UserProgramInstance.isConnected == True
+    if topic == "Camera":
+        CameraProgram.isConnected == True
+    if topic == "Tracker":
+        TrackerProgram.isConnected == True
+    if topic == "Lock":
+        LockProgram.isConnected == True
+    if topic == "Alarm":
+        AlarmProgram.isConnected == True
 
 #main
 client = mqtt.Client() # creates instance client
 client.on_connect = on_connect # assigns on_connect
 client.on_publish = on_publish # assings on_publish
 client.on_message = on_message # assigns on_message
-User = UserProgram()
+
+UserProgramInstance = UserProgram()
+CameraProgram = Program()
+TrackerProgram = Program()
+LockProgram = Program()
+AlarmProgram = Program()
+Programs = [UserProgram,CameraProgram,TrackerProgram,LockProgram,AlarmProgram]
 
 try:
     client.connect("broker.hivemq.com", 1883) #connects to the hivemq broker
@@ -116,9 +140,12 @@ except Exception as e:
    
 client.loop_start()
 while True:
-    time.sleep(2)
-    if User.isAuthed == True:
-        print("Yes")
-    else:
-        print("No")
+    time.sleep(5)
+    for theProgram in Programs:
+        theProgram.isConnected = False
+    print(UserProgramInstance.isConnected)
+    client.publish("GMMCO/Hub/PingRequest", "1")
+    UserProgramInstance.isConnected = True
+    print(UserProgramInstance.isConnected)
+
     

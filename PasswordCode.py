@@ -1,26 +1,22 @@
 import paho.mqtt.client as mqtt
 import json
 from EncryptionCode import *
+import time
 
 def on_connect(client, userdata, flags, rc): #function used when the client establishes a connection
     if rc == 0:
         client.connect_flag = True #shows state of connection
         print("connected") #visual output to test
         client.subscribe("GMMCO/Hub/#")
-        userIn = int(input("Please enter 1 to password verify "))
-        if userIn == 1: 
-            VerifyPassword(client, userdata, rc)
     else:
         print("Bad connection, returned code =", rc) #if failed connection gives value description
-
-def VerifyPassword(client,userdata, rc):
-    UserPass = input("Type your password ")
-    client.publish("GMMCO/User/Password", encryptVar(UserPass))
 
 def VerificationResponse(msg):
     data = eval(msg.payload.decode())
     if data == True:
+        global verified
         print("Login Succesful")
+        verified = True
     else:
         print("Login Unsuccesful")
 
@@ -41,13 +37,19 @@ client = mqtt.Client()
 client.on_connect = on_connect
 client.on_publish = on_publish
 client.on_message = on_message
+verified = False
 
 try:
     client.connect("broker.hivemq.com", 1883) #connects to the hivemq broker
-    print("Hello")
 except Exception as e:
     print(f"Failed to connect to broker: {e}")
     exit(1) #exits the program
 
-
-client.loop_forever()
+client.loop_start()
+while verified == False:
+    time.sleep(1)
+    client.publish("GMMCO/User/Verification", encryptVar(input("Enter Password")))
+    time.sleep(1)
+    print(verified)
+print("Main Menu")
+client.loop_stop()
