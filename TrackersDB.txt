@@ -1,0 +1,24 @@
+import sqlite3
+
+conn = sqlite3.connect('trackers.db')
+cursor = conn.cursor()
+
+# Create a table to store tracker information
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS trackers (
+        id TEXT PRIMARY KEY,
+        name TEXT,
+        region_center_lat REAL,
+        region_center_lon REAL,
+        radius REAL
+    )
+''')
+
+# Insert example data
+cursor.execute('''
+    INSERT OR REPLACE INTO trackers (id, name, region_center_lat, region_center_lon, radius)
+    VALUES ('km', 'Tracker KM', 37.7749, -122.4194, 50.0)
+''')
+
+conn.commit()
+conn.close()
