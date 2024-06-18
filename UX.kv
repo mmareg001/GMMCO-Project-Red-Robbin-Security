@@ -30,6 +30,15 @@ MDScreen:
 
                         MDLabel:
                             text:'Welcome'
+                            font_size: '150'
+                            halign: 'center'
+                            size_hint_y: None
+                            padding: 15
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+
+                        MDLabel:
+                            text:app.status
+                            on_text: 
                             font_size: '120dp'
                             halign: 'center'
                             size_hint_y: None
@@ -87,6 +96,7 @@ MDScreen:
                             
                     MDLabel:
                         text: 'GMMCO'
+                        halign: 'center'
                         pos_hint:{'center_x': .5, 'center_y': .5} 
 
 
@@ -373,6 +383,44 @@ MDScreen:
                                 icon: 'home'
                                 on_release: screen_manager.current = 'home'
 
+                    MDCard:
+                        size_hint: None, None
+                        size: '350dp', '450dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        elevetion: 10
+                        padding: '25dp','25dp','25dp','25dp'
+                        spacing: '25dp'
+                        orientation: 'vertical'
+
+                        MDLabel:
+                            text:'Logged in as:'
+                            font_size: '400dp'
+                            halign: 'center'
+                            size_hint_y: None
+                            padding: 15
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+
+                        MDLabel:
+                            text: app.username
+                            font_size: '100dp'
+                            halign: 'center'
+                            size_hint_y: None
+                            padding: 15
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+
+                        MDButton:
+                            style: 'elevated'
+                            pos_hint:{'center_x': .5}
+                            on_release: 
+                                screen_manager.current = 'login'
+                                app.clear()
+                            MDButtonText:
+                                text: 'Logout'
+                                font_size: '15dp'
+                    MDLabel:
+                        text: 'GMMCO'
+                        halign: 'center'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
     
     MDNavigationDrawer:
         id:nav_drawer

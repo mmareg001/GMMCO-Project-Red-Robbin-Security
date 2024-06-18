@@ -48,6 +48,7 @@ class AccountScreen(MDScreen):
 class GMMCO(MDApp):
     username = StringProperty('')
     password = StringProperty('')
+    status = StringProperty('')
 
     def build_app(self, first=False):
         self.theme_cls.theme_style = 'Dark'
@@ -59,9 +60,20 @@ class GMMCO(MDApp):
             if rc == 0:
                 client.connect_flag = True
                 client.subscribe('GMMCO/#')
-                self.root.ids.main_screen.label.text = 'connected'
+                self.status = 'connected'
             else:
-                self.root.ids.main_screen.label.text = 'not connected'
+                self.status = 'not connected'
+            pass
+        
+        client = mqtt.Client()
+        client.on_connect = on_connect
+
+        try:
+            client.connect('broker.hivemq.com', 1883)
+        except Exception as e:
+            print(f'failed to connect to broker: {e}')
+            exit(1)
+        client.loop_start()
         pass
     
     def login(self):
@@ -73,7 +85,7 @@ class GMMCO(MDApp):
         pass
 
     def update(self, text):
-        self.username = text
+       self.username = text
         
 
     def trackLoc(self):
