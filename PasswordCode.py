@@ -1,6 +1,6 @@
 import paho.mqtt.client as mqtt
 import json
-import cryptocode
+from EncryptionCode import *
 
 def on_connect(client, userdata, flags, rc): #function used when the client establishes a connection
     if rc == 0:
@@ -14,12 +14,8 @@ def on_connect(client, userdata, flags, rc): #function used when the client esta
         print("Bad connection, returned code =", rc) #if failed connection gives value description
 
 def VerifyPassword(client,userdata, rc):
-    client.publish("GMMCO/Password", EncryptPassword())
-
-def EncryptPassword():
     UserPass = input("Type your password ")
-    UserPass = cryptocode.encrypt(UserPass, "GMMCO")
-    return UserPass
+    client.publish("GMMCO/User/Password", encryptVar(UserPass))
 
 def VerificationResponse(msg):
     data = eval(msg.payload.decode())
