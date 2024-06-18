@@ -12,6 +12,7 @@ from kivymd.uix.appbar import *
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivy_garden.mapview import *
 from kivymd.uix.button import *
+from kivy.properties import *
 
 
 #mqtt imports
@@ -45,6 +46,9 @@ class AccountScreen(MDScreen):
 
 # main app
 class GMMCO(MDApp):
+    username = StringProperty('')
+    password = StringProperty('')
+
     def build_app(self, first=False):
         self.theme_cls.theme_style = 'Dark'
         self.theme_cls.theme_palette = 'BlueGray'
@@ -64,10 +68,17 @@ class GMMCO(MDApp):
         pass
 
     def clear(self):
-        self.ids['username'].text = ''
-        self.ids['password'].text = ''
+        print(self.username)
+        self.username = ''
+        self.password = ''
+        print(self.username)
+        #self.root.id[username].text = ''
+        #elf.root.id[password].text = ''
         #self.root.ids.screen_manager.get_screen('login').ids.username.text = ''
         pass
+
+    def update(self, text):
+        self.username = text
         
 
     def trackLoc(self):

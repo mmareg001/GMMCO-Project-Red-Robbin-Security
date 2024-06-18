@@ -42,6 +42,8 @@ MDScreen:
                             height: '50dp'
                             width: '250dp'
                             pos_hint:{'center_x': .5, 'center_y': .5}
+                            text: app.username
+                            on_text: app.update(self.text)
                             MDTextFieldHintText:
                                 text: 'username'
                             MDTextFieldLeadingIcon:
@@ -55,6 +57,8 @@ MDScreen:
                             width: '250dp'
                             pos_hint:{'center_x': .5, 'center_y': .5}
                             password: True
+                            text: app.password
+                            on_text: app.password = self.text
                             MDTextFieldHintText:
                                 text: 'password'
                             MDTextFieldLeadingIcon:
