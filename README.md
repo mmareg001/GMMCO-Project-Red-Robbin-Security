@@ -19,9 +19,9 @@ Once you have made your commits, to send it to the github repository, run the co
 
 list of libraries used (you will need to run pip3 install ******):
 - paho mqtt
-- cryptocode
 - kivy
 - kivymd
+- mapview
+- https://github.com/kivy-garden/graph/archive/master.zip
 - pillow
 - ffpyplayer
-- mapview
