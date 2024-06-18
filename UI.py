@@ -52,7 +52,7 @@ class GMMCO(MDApp):
     def build_app(self, first=False):
         self.theme_cls.theme_style = 'Dark'
         self.theme_cls.theme_palette = 'BlueGray'
-        return Builder.load_file('UX.kv')
+        return Builder.load_file('GMMCO/GMMCO-Project/UX.kv')
     
     def on_start(self):
         def on_connect(client, userdata, flags, rc):
@@ -68,13 +68,8 @@ class GMMCO(MDApp):
         pass
 
     def clear(self):
-        print(self.username)
         self.username = ''
         self.password = ''
-        print(self.username)
-        #self.root.id[username].text = ''
-        #elf.root.id[password].text = ''
-        #self.root.ids.screen_manager.get_screen('login').ids.username.text = ''
         pass
 
     def update(self, text):
