@@ -51,21 +51,22 @@ class GMMCO(MDApp):
         return Builder.load_file('UX.kv')
     
     def on_start(self):
-        if rc == 0:
-            client.connect_flag = True
-            client.subscribe('GMMCO/#')
-            self.root.ids.main_screen.label.text = 'connected'
-        else:
-            self.root.ids.main_screen.label.text = 'not connected'
+        def on_connect(client, userdata, flags, rc):
+            if rc == 0:
+                client.connect_flag = True
+                client.subscribe('GMMCO/#')
+                self.root.ids.main_screen.label.text = 'connected'
+            else:
+                self.root.ids.main_screen.label.text = 'not connected'
         pass
     
     def login(self):
         pass
 
     def clear(self):
-       #self.ids[username].text = ''
-        #self.ids[password].text = ''
-        self.root.ids.screen_manager.get_screen('login').ids.username.text = ''
+        self.ids['username'].text = ''
+        self.ids['password'].text = ''
+        #self.root.ids.screen_manager.get_screen('login').ids.username.text = ''
         pass
         
 
