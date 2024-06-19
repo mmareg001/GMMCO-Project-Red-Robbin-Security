@@ -19,6 +19,8 @@ from kivy.properties import *
 import paho.mqtt.client as mqtt
 import json
 
+#============================================================================================
+
 # screen definitions
 class LoginScreen(MDScreen):
     pass
@@ -44,25 +46,29 @@ class AboutScreen(MDScreen):
 class AccountScreen(MDScreen):
     pass
 
+#==========================================================================================
+
 # main app
 class GMMCO(MDApp):
     username = StringProperty('')
     password = StringProperty('')
     status = StringProperty('')
+    lati = NumericProperty()
+    long = NumericProperty()
 
-    def build_app(self, first=False):
+    def build_app(self, first=False): #assembles the program
         self.theme_cls.theme_style = 'Dark'
         self.theme_cls.theme_palette = 'BlueGray'
         return Builder.load_file('GMMCO/GMMCO-Project/UX.kv')
     
-    def on_start(self):
+    def on_start(self): #processes that happen before the GUI is launched
         def on_connect(client, userdata, flags, rc):
             if rc == 0:
                 client.connect_flag = True
                 client.subscribe('GMMCO/#')
-                self.status = 'connected'
+                self.status = 'Connected'
             else:
-                self.status = 'not connected'
+                self.status = 'Not Connected'
             pass
         
         client = mqtt.Client()

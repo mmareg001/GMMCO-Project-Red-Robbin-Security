@@ -42,7 +42,7 @@ MDScreen:
                             font_size: '120dp'
                             halign: 'center'
                             size_hint_y: None
-                            padding: 15
+                            padding: 10
                             pos_hint:{'center_x': .5, 'center_y': .5}
 
                         MDTextField:
@@ -391,6 +391,15 @@ MDScreen:
                         padding: '25dp','25dp','25dp','25dp'
                         spacing: '25dp'
                         orientation: 'vertical'
+
+                        MDLabel:
+                            text:app.status
+                            on_text: 
+                            font_size: '120dp'
+                            halign: 'center'
+                            size_hint_y: None
+                            padding: 10
+                            pos_hint:{'center_x': .5, 'center_y': .5}
 
                         MDLabel:
                             text:'Logged in as:'
