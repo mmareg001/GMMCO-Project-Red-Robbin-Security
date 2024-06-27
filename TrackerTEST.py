@@ -4,6 +4,7 @@ from datetime import datetime
 import sqlite3
 from math import radians, cos, sin, sqrt, atan2
 from geopy.geocoders import Nominatim
+import time
 #remove logging - easier for debugging
 
 # MQTT callback function for on_connect
@@ -115,5 +116,18 @@ except Exception as e:
     print(f"Failed to connect to broker: {e}")
     exit(1)
 
-client.loop_forever()
+client.loop_start()
+
+try:
+    while True:
+        time.sleep(60)
+        ping_message = {
+            'message': 'ping',
+            'timestamp': datetime.now().strftime("%d-%m-%Y %H:%M")
+        }
+        client.publish("owntracks/ping",json.dumps(ping_message))
+except KeyboardInterrupt:
+    print("Disconnected from Hub")
+    client.disconnect()
+    client.loop_stop()
 
