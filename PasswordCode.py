@@ -7,7 +7,7 @@ def on_connect(client, userdata, flags, rc): #function used when the client esta
     if rc == 0:
         client.connect_flag = True #shows state of connection
         print("connected") #visual output to test
-        client.subscribe("GMMCO/Hub/#")
+        client.subscribe("GMMCO/Hub/")
     else:
         print("Bad connection, returned code =", rc) #if failed connection gives value description
 
@@ -47,9 +47,11 @@ except Exception as e:
 
 client.loop_start()
 while verified == False:
-    time.sleep(1)
-    client.publish("GMMCO/User/Verification", encryptVar(input("Enter Password")))
-    time.sleep(1)
-    print(verified)
-print("Main Menu")
-client.loop_stop()
+    client.publish("GMMCO/Hub/VerificationResponse", "True")
+    time.sleep(10)
+#    time.sleep(1)
+#    client.publish("GMMCO/User/Verification", encryptVar(input("Enter Password")))
+#    time.sleep(1)
+#    print(verified)
+#print("Main Menu")
+#client.loop_stop()

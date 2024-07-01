@@ -16,15 +16,18 @@ def encryptVar(Var):
     return encryptedVar
 
 def decryptVar(encryptedVar):
-    all_characters = [chr(i) for i in range(32,127)]
-    encodeKey = int(encryptedVar[0]+encryptedVar[1]+encryptedVar[-2]+encryptedVar[-1])
-    encryptedVar = encryptedVar[2:-2]
-    decryptedVar = ""
-    holdVal = 363136731
-    for char in encryptedVar:
-        emplacementVal = holdVal % (encodeKey*encodeKey)
-        emplacementVal = all_characters.index(char) - emplacementVal
-        emplacementVal %= len(all_characters)
-        decryptedVar += all_characters[int(emplacementVal)]
-        holdVal = int(holdVal/encodeKey*(encodeKey/2*212))
-    return decryptedVar
+    try:
+        all_characters = [chr(i) for i in range(32,127)]
+        encodeKey = int(encryptedVar[0]+encryptedVar[1]+encryptedVar[-2]+encryptedVar[-1])
+        encryptedVar = encryptedVar[2:-2]
+        decryptedVar = ""
+        holdVal = 363136731
+        for char in encryptedVar:
+            emplacementVal = holdVal % (encodeKey*encodeKey)
+            emplacementVal = all_characters.index(char) - emplacementVal
+            emplacementVal %= len(all_characters)
+            decryptedVar += all_characters[int(emplacementVal)]
+            holdVal = int(holdVal/encodeKey*(encodeKey/2*212))
+        return decryptedVar
+    except:
+        print("Error")

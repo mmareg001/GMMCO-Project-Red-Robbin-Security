@@ -52,7 +52,7 @@ class UserProgram(Program):
     def __init__(self):
         super().__init__()
         # Assuming fetching from the database
-        self.Username, self.Password = self.fetch_user_credentials()
+        self.Username, self.Password = self.FetchCredentials()
         self.isAuthed = False
     
     def verifyLogin(self, client, userdata, msg):
@@ -63,10 +63,12 @@ class UserProgram(Program):
         if self.Password == data: # compares the msg to the password
             client.publish("GMMCO/Hub/Verification", True) # sends true if the same
             self.isAuthed = True
+            global timeSince
+            timeSince = time.time()
         else:
             client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
 
-    def fetch_user_credentials(self):
+    def FetchCredentials(self):
         conn = sqlite3.connect("GMMCO-Project/HubDatabase")
         cursor = conn.cursor()
         cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
@@ -83,7 +85,11 @@ def on_connect(client, userdata, flags, rc): #function used when the client esta
     if rc == 0:
         client.connect_flag = True #shows state of connection
         print("connected") # visual output to test connection
-        client.subscribe("GMMCO/#") # subscribes to all GMMCO topics, due to it being the hub and most likely to interact on each topic
+        client.subscribe("GMMCO/User/#") # subscribes to all GMMCO topics, due to it being the hub and most likely to interact on each topic
+        client.subscribe("GMMCO/Alarm/#")
+        client.subscribe("GMMCO/Tracker/#")
+        client.subscribe("GMMCO/Lock/#")
+        client.subscribe("GMMCO/Camera/#")
     else:
         print("Bad connection, returned code =", rc) #if failed connection gives value description
 
@@ -130,22 +136,27 @@ CameraProgram = Program()
 TrackerProgram = Program()
 LockProgram = Program()
 AlarmProgram = Program()
-Programs = [UserProgram,CameraProgram,TrackerProgram,LockProgram,AlarmProgram]
+Programs = [UserProgramInstance,CameraProgram,TrackerProgram,LockProgram,AlarmProgram]
 
 try:
     client.connect("broker.hivemq.com", 1883) #connects to the hivemq broker
 except Exception as e:
     print(f"Failed to connect to broker: {e}")
     exit(1) #exits the program
-   
+
+startTime = time.time()
 client.loop_start()
+time.sleep(1)
 while True:
-    time.sleep(5)
-    for theProgram in Programs:
-        theProgram.isConnected = False
-    print(UserProgramInstance.isConnected)
-    client.publish("GMMCO/Hub/PingRequest", "1")
-    UserProgramInstance.isConnected = True
-    print(UserProgramInstance.isConnected)
+    #if int((time.time() - startTime)%5) == 0:
+    #    for theProgram in Programs:
+    #        theProgram.isConnected = False
+    #    print(UserProgramInstance.isConnected)
+    #    client.publish("GMMCO/Hub/PingRequest", "1")
+    #    UserProgramInstance.isConnected = True
+    #    print(UserProgramInstance.isConnected)
+    #    time.sleep(1)
+    if UserProgramInstance.isAuthed == True:
+        print(timeSince-time.time())
 
     
