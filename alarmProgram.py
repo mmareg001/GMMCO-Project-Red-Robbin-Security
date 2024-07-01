@@ -37,8 +37,8 @@ def on_message(client, userdata, msg):              #client method to get messag
         print("Hello")
         client.publish("GMMCO/Alarm/PingResponse")
     elif topic == "GMMCO/Hub/AlarmResponse"):
-	    global varResponse 
-	    varResponse = eval(msg.payload.decode()) 
+	    global userResponse 
+	    userResponse = eval(msg.payload.decode()) 
     else:
         print("Alarm Topic")
 
@@ -77,8 +77,8 @@ def request_response():
 	while True:                                                            #if there is intruder, request response from the hub (function)
         client.publish("GMMCO/Alarm/IntruderDetected", True)
         print("Intruder detected! Requesting response from the hub…")                                    
-		if response_received: #if response received, send an alert, sound the alarm (stop after 10 secs) and go back to main loop or do nothing and go back to the main loop
-			if varResponse:
+		if response_received:	 #if response received, send an alert, sound the alarm (stop after 10 secs) and go back to main loop or do nothing and go back to the main loop
+			if userResponse:
 				alert_user()
 				sound_alarm()
 			break
