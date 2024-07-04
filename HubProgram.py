@@ -15,70 +15,6 @@ cursor = conn.cursor()
 #)'''
 #cursor.execute(sql)
 
-
-# device classes including child classes
-class Devices(): 
-    def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState): 
-        self.DeviceID = DeviceID 
-        self.DeviceName = DeviceName 
-        self.DeviceTopic = DeviceTopic 
-        self.PowerState = PowerState 
-
-class Trackers(Devices): 
-    def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState, Muted, Distance):
-        super().__init__(DeviceID, DeviceName, DeviceTopic, PowerState)
-        self.isMuted = Muted
-        self.Distance = Distance
-
-class Alarm(Devices):
-    def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState, IntruderState):
-        super().__init__(DeviceID, DeviceName, DeviceTopic, PowerState)
-        self.IntruderState = IntruderState 
-
-class Cameras(Devices):
-    def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState):
-        super().__init__(DeviceID, DeviceName, DeviceTopic, PowerState)
-
-class Locks(Devices):
-    def __init__(self, DeviceID, DeviceName, DeviceTopic, PowerState):
-        super().__init__(DeviceID, DeviceName, DeviceTopic, PowerState)
-
-# program classes
-class Program():
-    def __init__(self):
-        self.isConnected = False
-
-class UserProgram(Program):
-    def __init__(self):
-        super().__init__()
-        # Assuming fetching from the database
-        self.Username, self.Password = self.FetchCredentials()
-        self.isAuthed = False
-    
-    def verifyLogin(self, client, userdata, msg):
-        data = msg.payload.decode() # decodes the msg
-        print(data) # decrypts the msg from its encoded state (seperate to the payload decode)
-        data = decryptVar(data)
-        print(data)
-        if self.Password == data: # compares the msg to the password
-            client.publish("GMMCO/Hub/Verification", True) # sends true if the same
-            self.isAuthed = True
-            global timeSince
-            timeSince = time.time()
-        else:
-            client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
-
-    def FetchCredentials(self):
-        conn = sqlite3.connect("GMMCO-Project/HubDatabase")
-        cursor = conn.cursor()
-        cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
-        result = cursor.fetchone()
-        conn.close()
-        if result:
-            return result[0], decryptVar(result[1])  # Using decryptVar instead of cryptocode
-        else:
-            return None, None
-
 # mqtt methods
 
 def on_connect(client, userdata, flags, rc): #function used when the client establishes a connection
@@ -94,26 +30,128 @@ def on_connect(client, userdata, flags, rc): #function used when the client esta
         print("Bad connection, returned code =", rc) #if failed connection gives value description
 
 def on_message(client, userdata, msg):
-    topic = msg.topic # find topic for debugging
-    topicSplit = topic.split("/")
-    if topic == "GMMCO/User/Verification": # checks the topic and follows depending on what it is 
-        print("Message received")
-        UserProgramInstance.verifyLogin(client, userdata, msg) # runs the verify password function
-    elif topicSplit[-1] == "PingResponse":
-        PingResponse(topicSplit[1])
-    else:
-        print("Unhandled topic:", topic) # prints the topic, this is for debugging
-
+    print("Message received")
+    topicFiltering(client, userdata, msg)
+    
 def on_publish(client,userdata,rc): # on publish method, for checking
     print("Message sent")
 
 
+# program classes
 
+class Program():
+    def __init__(self):
+        self.isConnected = False
 
+class UserProgram(Program):
+    def __init__(self):
+        super().__init__()
+        # Assuming fetching from the database
+        self.Username, self.Password = self.fetchCredentials()
+        self.isAuthed = False
+    
+    def verifyLogin(self, client, userdata, msg, data):
+        print(data) # decrypts the msg from its encoded state (seperate to the payload decode)
+        data = decryptVar(data)
+        print(data)
+        if self.Password == data: # compares the msg to the password
+            client.publish("GMMCO/Hub/Verification", True) # sends true if the same
+            self.isAuthed = True
+        else:
+            client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
+
+    def fetchCredentials(self):
+        conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+        cursor = conn.cursor()
+        cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
+        result = cursor.fetchone()
+        conn.close()
+        if result:
+            return result[0], decryptVar(result[1])  # Using decryptVar instead of cryptocode
+        else:
+            return None, None
+
+    def changePassword(data):
+        if self.Password != data:
+            data = encryptVar(data)
+            conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+            cursor = conn.cursor()
+            cursor.execute("UPDATE UserTable SET PASSWORD = ? WHERE PASSWORD = ?", var1 = data, var2 = self.Password)
+            conn.commit()
+            conn.close()
+            self.Password = data
+        else:
+            return 0 
+    
+    def changeUsername(data):
+        if self.Username != data:
+            conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+            cursor = conn.cursor()
+            cursor.execute("UPDATE UserTable SET USERNAME = ? WHERE USERNAME = ?", var1 = data, var2 = self.Username)
+            conn.commit()
+            conn.close()
+            self.Username = data
+        else:
+            return 0 
 
 # program functions
 
-def PingResponse(topic):
+def topicFiltering(client, userdata, msg):
+    global tempTimer
+    topic = msg.topic # find topic for debugging
+    topicSplit = topic.split("/") #splits the topic into a list seperated by /
+    data = msg.payload.decode() # decodes the msg
+
+    if topic == "GMMCO/User/Verification": # checks the topic and follows depending on what it is 
+
+        UserProgramInstance.verifyLogin(client, userdata, msg, data) # runs the verify password function
+
+    elif topicSplit[-1] == "PingResponse":
+        pingResponse(topicSplit[1])
+
+    elif topic == "GMMCO/Alarm/IntruderDetected":
+        if tempTimer == 5: 
+            client.publish("GMMCO/Hub/User/IntruderDetected", "True")
+            tempTimer = 0
+        else:
+            tempTimer += 1
+
+
+    elif topic == "GMMCO/Tracker/?Warning?":
+        trackerWarning()
+
+    elif topic == "GMMCO/Lock/State":
+        lockState()
+
+    elif topic == "GMMCO/User/ChangePassword":
+        UserProgramInstance.changePassword(data)
+    
+    elif topic == "GMMCO/User/ChangeUsername":
+        UserProgramInstance.changeUsername(data)
+
+    elif topic == "GMMCO/User/AlarmResponse":
+        userAlarmResponse()
+
+    elif topic == "GMMCO/User/Lock":
+        userLock()
+
+    elif topic == "GMMCO/User/TrackerMute":
+        userTrackerMute()
+
+    else:
+        print("Unhandled topic:", topic) # prints the topic, this is for debugging
+        print(data)
+
+def userLock(data):
+    if eval(data) == True:
+        client.publish("GMMCO/Hub/Lock", "True")
+    else:
+        client.publish("GMMCO/Hub/Lock", "False")
+
+def lockState(data):
+    client.publish("GMMCO/Hub/User/LockState")    
+    
+def pingResponse(topic):
     if topic == "User":
         UserProgramInstance.isConnected == True
     if topic == "Camera":
@@ -125,11 +163,25 @@ def PingResponse(topic):
     if topic == "Alarm":
         AlarmProgram.isConnected == True
 
+def pingRequest(startTime, Programs):
+    if int((time.time() - startTime)%50) == 0:
+        for theProgram in Programs:
+            theProgram.isConnected = False
+        client.publish("GMMCO/Hub/PingRequest", "1")
+        time.sleep(1)
+        for theProgram in Programs:
+            print(theProgram.isConnected)
+
+
+
+
 #main
 client = mqtt.Client() # creates instance client
 client.on_connect = on_connect # assigns on_connect
 client.on_publish = on_publish # assings on_publish
 client.on_message = on_message # assigns on_message
+global tempTimer
+tempTimer = 0 # temp
 
 UserProgramInstance = UserProgram()
 CameraProgram = Program()
@@ -148,15 +200,9 @@ startTime = time.time()
 client.loop_start()
 time.sleep(1)
 while True:
-    #if int((time.time() - startTime)%5) == 0:
-    #    for theProgram in Programs:
-    #        theProgram.isConnected = False
-    #    print(UserProgramInstance.isConnected)
-    #    client.publish("GMMCO/Hub/PingRequest", "1")
-    #    UserProgramInstance.isConnected = True
-    #    print(UserProgramInstance.isConnected)
-    #    time.sleep(1)
-    if UserProgramInstance.isAuthed == True:
-        print(timeSince-time.time())
+    pingRequest(startTime, Programs)
+    time.sleep(1)
+    #if UserProgramInstance.isAuthed == True:
+
 
     
