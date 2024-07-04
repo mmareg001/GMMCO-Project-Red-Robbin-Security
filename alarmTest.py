@@ -5,7 +5,8 @@ from datetime import date, datetime
 import time
 import random
 #import pygame
-from playsound import playsound
+#from playsound import playsound
+import simpleaudio as sa
 
 #METHODS FOR MQTT
 
@@ -60,14 +61,6 @@ def simulate_intruder():
         intruder = False
         print("No Intruder Detected")
 
-client = mqtt.Client()  # Correct instantiation
-client.on_publish = on_publish
-client.on_message = on_message  # Corrected spelling
-client.on_connect = on_connect
-client.on_disconnect = on_disconnect
-client.connect("broker.hivemq.com", 1883)
-
-client.loop_start()  # starts a loop that dispatches callback
 def request_response():
     global response_received, userResponse
     response_received = False
@@ -91,7 +84,9 @@ def alert_user():  # alert function
 
 def sound_alarm():
     try:
-        playsound('alarm.mp3')
+        wave_obj = sa.WaveObject.from_wave_file('alarm.wav')
+        play_obj = wave_obj.play()
+        play_obj.wait_done()
     except Exception as e:                                      #exception handling to avoid error such an empty file or unsupported format
         print(f"An error occurred: {e}")
 
@@ -105,5 +100,15 @@ def sound_alarm():
          #   time.sleep(1)
     #except Exception as e:  # exception handling to avoid error such as an empty file or unsupported format
      #   print(f"An error occurred: {e}")
+
+client = mqtt.Client()  # Correct instantiation
+client.on_publish = on_publish
+client.on_message = on_message  # Corrected spelling
+client.on_connect = on_connect
+client.on_disconnect = on_disconnect
+client.connect("broker.hivemq.com", 1883)
+
+client.loop_start()  # starts a loop that dispatches callback
+
 
 sound_alarm()
