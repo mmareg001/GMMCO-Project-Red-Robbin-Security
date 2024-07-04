@@ -1,3 +1,7 @@
+error such an empty file or unsupported format
+        print(f"An error occurred: {e}")
+
+=======
 import paho.mqtt.client as mqtt
 import json, os
 import cryptocode
@@ -34,13 +38,13 @@ def on_message(client, userdata, msg):              #client method to get messag
     print(f"Received message: {msg.payload.decode()} from topic: {msg.topic}")   #prints received messages
     topic = msg.topic
     if topic == "GMMCO/Hub/PingRequest":
-        print("Hello")
-        client.publish("GMMCO/Alarm/PingResponse")
-    elif topic == "GMMCO/Hub/AlarmResponse"):
-	    global userResponse 
-	    userResponse = eval(msg.payload.decode()) 
+      print("Hello")
+      client.publish("GMMCO/Alarm/PingResponse")#
+    elif topic == ("GMMCO/Hub/AlarmResponse"):
+      global userResponse 
+      userResponse = eval(msg.payload.decode()) 
     else:
-        print("Alarm Topic")
+      print("Alarm Topic")
 
 
 def on_publish(client, userdata, mid):   #callback whenever a message is successfuly published
@@ -73,10 +77,10 @@ client.loop_start()                     #starts a loop that dispatches callback
 def request_response():
 	global response_received
 	response_received = False
-
-	while True:                                                            #if there is intruder, request response from the hub (function)
-        client.publish("GMMCO/Alarm/IntruderDetected", True)
-        print("Intruder detected! Requesting response from the hub…")                                    
+  
+  while True:                                                            #if there is intruder, request response from the hub (function)
+    client.publish("GMMCO/Alarm/IntruderDetected")
+    print("Intruder detected! Requesting response from the hub…")                                    
 		if response_received:	 #if response received, send an alert, sound the alarm (stop after 10 secs) and go back to main loop or do nothing and go back to the main loop
 			if userResponse:
 				alert_user()
@@ -98,3 +102,4 @@ def sound_alarm():
     except Exception as e:                                      #exception handling to avoid error such an empty file or unsupported format
         print(f"An error occurred: {e}")
 
+>>>>>>> main
