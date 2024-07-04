@@ -153,24 +153,25 @@ def lockState(data):
     
 def pingResponse(topic):
     if topic == "User":
-        UserProgramInstance.isConnected == True
+        UserProgramInstance.isConnected = "True"
     if topic == "Camera":
-        CameraProgram.isConnected == True
+        CameraProgram.isConnected = "True"
     if topic == "Tracker":
-        TrackerProgram.isConnected == True
+        TrackerProgram.isConnected = "True"
     if topic == "Lock":
-        LockProgram.isConnected == True
+        LockProgram.isConnected = "True"
     if topic == "Alarm":
-        AlarmProgram.isConnected == True
+        AlarmProgram.isConnected = "True"
 
 def pingRequest(startTime, Programs):
-    if int((time.time() - startTime)%50) == 0:
+    if int((time.time() - startTime)%15) == 0:
         for theProgram in Programs:
-            theProgram.isConnected = False
+            theProgram.isConnected = "False"
         client.publish("GMMCO/Hub/PingRequest", "1")
         time.sleep(1)
-        for theProgram in Programs:
-            print(theProgram.isConnected)
+        msg = ("Hub:"+UserProgramInstance.isConnected+":Camera:"+CameraProgram.isConnected+":Tracker:"+TrackerProgram.isConnected+":Lock:"+LockProgram.isConnected+":Alarm:"+AlarmProgram.isConnected)
+        print(msg)
+        client.publish("GMMCO/Hub/User/Connections",msg)
 
 
 
