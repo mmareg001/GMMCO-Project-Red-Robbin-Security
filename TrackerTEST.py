@@ -5,7 +5,11 @@ import sqlite3
 from math import radians, cos, sin, sqrt, atan2
 from geopy.geocoders import Nominatim
 import time
-#remove logging - easier for debugging
+
+# Create MQTT client instance
+client = mqtt.Client()
+
+topic = "GMMCO/Tracker"
 
 # MQTT callback function for on_connect
 def on_connect(client, userdata, flags, rc):
@@ -97,15 +101,14 @@ def on_message(client, userdata, msg):
             #New location and Time of update added to warning message
 
             # Publish the warning message to the specified topic
-            client.publish(f"owntracks/{tracker_id}/warning", json.dumps(warning_message))
+            client.publish(f"GMMCO/Tracker/{tracker_id}/warning", json.dumps(warning_message))
             print(f"Sent warning message: {warning_message}")
     except json.JSONDecodeError:
         print("Cannot decode data")
     except Exception as e:
         print(f"An error occurred: {e}")
 
-# Create MQTT client instance
-client = mqtt.Client()
+
 client.on_connect = on_connect
 client.on_message = on_message
 
@@ -125,7 +128,7 @@ try:
             'message': 'ping',
             'timestamp': datetime.now().strftime("%d-%m-%Y %H:%M")
         }
-        client.publish("owntracks/ping",json.dumps(ping_message))
+        client.publish("GMMCO/Tracker/ping",json.dumps(ping_message))
 except KeyboardInterrupt:
     print("Disconnected from Hub")
     client.disconnect()

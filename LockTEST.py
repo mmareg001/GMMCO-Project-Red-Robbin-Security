@@ -8,6 +8,8 @@ broker_port = 1883
 
 client = mqtt.Client()
 
+topic = "GMMCO/Lock"
+
 def on_connect(client, userdata, flags, rc):
     if rc == 0:
         client.connected_flag = True
@@ -55,7 +57,7 @@ def start_pings():
                 'message': 'ping',
                 'timestamp': datetime.now().strftime("%d-%m-%Y %H:%M")
         }
-            client.publish("owntracks/ping",json.dumps(ping_message))
+            client.publish("GMMCO/Locks/ping",json.dumps(ping_message))
     except KeyboardInterrupt:
         print("Disconnected from Hub")
         client.disconnect()
