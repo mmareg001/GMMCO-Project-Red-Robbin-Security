@@ -13,7 +13,7 @@ cursor = conn.cursor()
 #    USERNAME CHAR(30) NOT NULL,
 #    PASSWORD CHAR(60) NOT NULL
 #)'''
-#cursor.execute(sql)
+cursor.execute(sql)
 
 # mqtt methods
 
