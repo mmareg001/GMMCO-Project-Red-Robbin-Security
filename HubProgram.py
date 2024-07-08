@@ -37,7 +37,7 @@ def on_publish(client,userdata,rc): # on publish method, for checking
     print("Message sent")
 
 
-# program classes
+# program classes######
 
 class Program():
     def __init__(self):
@@ -94,7 +94,7 @@ class UserProgram(Program):
         else:
             return 0 
 
-# program functions
+# program functions######
 
 def topicFiltering(client, userdata, msg):
     global tempTimer
@@ -116,20 +116,19 @@ def topicFiltering(client, userdata, msg):
         else:
             tempTimer += 1
 
-
     elif topic == "GMMCO/Tracker/?Warning?":
-        trackerWarning()
+        trackerWarning(data)
 
-    elif topic == "GMMCO/Lock/State":
-        lockState()
+    elif topic == "GMMCO/Lock/State": ###
+        lockState(data)
 
-    elif topic == "GMMCO/User/ChangePassword":
+    elif topic == "GMMCO/User/ChangePassword": ###
         UserProgramInstance.changePassword(data)
     
-    elif topic == "GMMCO/User/ChangeUsername":
+    elif topic == "GMMCO/User/ChangeUsername": ###
         UserProgramInstance.changeUsername(data)
 
-    elif topic == "GMMCO/User/AlarmResponse":
+    elif topic == "GMMCO/User/AlarmResponse": ###
         userAlarmResponse()
 
     elif topic == "GMMCO/User/Lock":
@@ -149,7 +148,7 @@ def userLock(data):
         client.publish("GMMCO/Hub/Lock", "False")
 
 def lockState(data):
-    client.publish("GMMCO/Hub/User/LockState")    
+    client.publish("GMMCO/Hub/User/LockState", data)    
     
 def pingResponse(topic):
     if topic == "User":
@@ -164,7 +163,7 @@ def pingResponse(topic):
         AlarmProgram.isConnected = "True"
 
 def pingRequest(startTime, Programs):
-    if int((time.time() - startTime)%15) == 0:
+    if int((time.time() - startTime)%45) == 0:
         for theProgram in Programs:
             theProgram.isConnected = "False"
         client.publish("GMMCO/Hub/PingRequest", "1")
@@ -176,7 +175,8 @@ def pingRequest(startTime, Programs):
 
 
 
-#main
+#main######
+
 client = mqtt.Client() # creates instance client
 client.on_connect = on_connect # assigns on_connect
 client.on_publish = on_publish # assings on_publish
