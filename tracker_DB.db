@@ -1,0 +1,25 @@
+CREATE TABLE locations (
+    room_id VARCHAR(2) PRIMARY KEY,
+    room_name TEXT NOT NULL,
+    latitude REAL,
+    longitude REAL );
+
+INSERT INTO locations (room_id, room_name, latitude, longitude) 
+VALUES
+    ('ws', 'Workshop', 52.405920, -1.495950),
+    ('of', 'Office', 52.407870, -1.495210),
+    ('st', 'Studio', 52.382380, -1.560550);
+
+CREATE TABLE trackers (
+    tracker_id VARCHAR(2) PRIMARY KEY,
+    tracker_name TEXT NOT NULL,
+    radius REAL DEFAULT 15,
+    location_name TEXT,
+    FOREIGN KEY (location_name) REFERENCES locations(room_name));
+
+INSERT INTO trackers (tracker_id, tracker_name, radius, location_name) 
+VALUES
+    ('tb', 'Toolbox', 15.0, 'Workshop'),
+    ('mb', 'MacBook', 15.0, 'Office'),
+    ('lc', 'LenseCase', 15.0, 'Studio'),
+    ('nk', 'NikonZ9', 15.0, 'Studio');

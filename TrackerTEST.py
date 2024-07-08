@@ -16,22 +16,31 @@ def on_connect(client, userdata, flags, rc):
     if rc == 0:
         client.connected_flag = True
         print("Connected successfully! Returned code:", rc)
+        client.subscribe("GMMCO/Hub/Tracker/#")
+        client.subscribe("GMMCO/Hub/PingRequest")
     else:
         print("Bad connection. Returned code:", rc)
 
-# Connect to SQLite database & Query to get tracker information
+# Connect to normalised database
 def trackerInfoDatabase(tracker_id):
-    conn = sqlite3.connect('trackers.db')
+    conn = sqlite3.connect('tracker_DB.db')
     cursor = conn.cursor()
-    cursor.execute('SELECT name, region_center_lat, region_center_lon, radius FROM trackers WHERE id = ?', (tracker_id,))
+    cursor.execute('''
+    SELECT trackers.tracker_id, trackers.tracker_name, trackers.radius, locations.room_name
+    FROM trackers
+    INNER JOIN locations ON trackers.location_id = locations.room_id
+    WHERE trackers.tracker_id = ?
+    ''', (tracker_id,))
+
     result = cursor.fetchone()
     conn.close()
+
     if result:
         return {
-            'name': result[0],
-            'region_center_lat': result[1],
-            'region_center_lon': result[2],
-            'radius': result[3]
+            'tracker_id': result[0],
+            'tracker_name': result[1],
+            'radius': result[2],
+            'room_name': result[3]
         }
     else:
         return None
@@ -53,14 +62,38 @@ def reverseGeocode(lat, lon):
     location = geolocator.reverse((lat, lon), exactly_one=True)
     return location.address if location else "Unknown Location"
 
+# Send a warning message if the tracker goes past the radius
+def send_warning_message(tracker_name, address):
+    update_time = datetime.now().strftime("%d-%m-%Y %H:%M")
+    warning_message = {
+        'tracker_name': tracker_name,
+        'update_time': update_time,
+        'message': f'Warning: Tracker {tracker_name} has left the property',
+        'address': f'Current address = {address}'
+    }
+    client.publish(f"GMMCO/Tracker/{tracker_name}/warning", json.dumps(warning_message))
+    print(f"Sent warning message: {warning_message}")
+
+# Message confirming the tracker is in the right place
+def send_home_message(tracker_name, location_name):
+    home_message = {
+        'tracker_name': tracker_name,
+        'message': f'Tracker {tracker_name} is at {location_name}'
+    }
+    client.publish(f"GMMCO/Tracker/{tracker_name}/home", json.dumps(home_message))
+    print(f"Sent home message: {home_message}")
+
 def on_message(client, userdata, msg):
-    print("Message received")
-    topic = msg.topic
     try:
+        if msg.topic == "GMMCO/Hub/PingRequest":
+            client.publish("GMMCO/PROGRAM/PingResponse", "Pong")
+            print("PingPong response sent")
+            return
+        
         data = json.loads(msg.payload.decode("utf8"))  
-        # Decode the JSON message
+        
         tracker_id = topic.split('/')[1] if len(topic.split('/')) > 1 else 'Unknown'
-        # Extract tracker ID from the topic
+        
         latitude = data.get('lat')
         longitude = data.get('lon')
         tid = data.get('tid', 'Unknown')  
@@ -76,38 +109,21 @@ def on_message(client, userdata, msg):
             print(f"No tracker info found for ID {tracker_id}")
             return
 
-        # Calculate the distance between the current location and the region center
-        distance = haversine(latitude, longitude, tracker_info['region_center_lat'], tracker_info['region_center_lon'])
+        # Calculate the distance between the current location and home
+        distance = haversine(latitude, longitude, tracker_info['latitude'], tracker_info['longitude'])
         within_boundaries = distance <= tracker_info['radius']
-        warning_radius = 15  # 15 meters
 
-        print(f"Tracker ID = {tracker_id} | TID = {tid} | Location = ({latitude}, {longitude})")
-        print(f"Tracker Name = {tracker_info['name']} | Distance from center = {distance:.2f} meters | Within Boundaries: {within_boundaries}")
-
-        # Respond if the tracker is outside the 15-meter radius
-        if distance > warning_radius:
+        # Respond if the tracker is outside the radius
+        if distance > tracker_info['radius']:
             address = reverseGeocode(latitude, longitude)
-            update_time = datetime.now().strftime("%d-%m-%Y %H:%M")
-            warning_message = {
-                'tracker_id': tracker_id,
-                'tid': tid,
-                'latitude': latitude,
-                'longitude': longitude,
-                'distance': distance,
-                'message': f'Warning: Tracker {tid} has left the property',
-                'address': address,
-                'update_time': update_time
-            }
-            #New location and Time of update added to warning message
+            send_warning_message(tracker_info['tracker_name'], address)
+        else:
+            send_home_message(tracker_info['tracker_name'], tracker_info['location_name'])
 
-            # Publish the warning message to the specified topic
-            client.publish(f"GMMCO/Tracker/{tracker_id}/warning", json.dumps(warning_message))
-            print(f"Sent warning message: {warning_message}")
     except json.JSONDecodeError:
         print("Cannot decode data")
     except Exception as e:
         print(f"An error occurred: {e}")
-
 
 client.on_connect = on_connect
 client.on_message = on_message
@@ -119,18 +135,4 @@ except Exception as e:
     print(f"Failed to connect to broker: {e}")
     exit(1)
 
-client.loop_start()
-
-try:
-    while True:
-        time.sleep(60)
-        ping_message = {
-            'message': 'ping',
-            'timestamp': datetime.now().strftime("%d-%m-%Y %H:%M")
-        }
-        client.publish("GMMCO/Tracker/ping",json.dumps(ping_message))
-except KeyboardInterrupt:
-    print("Disconnected from Hub")
-    client.disconnect()
-    client.loop_stop()
-
+client.loop_forever()
