@@ -1,6 +1,6 @@
 import paho.mqtt.client as mqtt    
 import json                      
-from datetime import datetime
+from datetime import datetime, time
 import time
 
 broker_address = "broker.hivemq.com"
@@ -14,21 +14,29 @@ def on_connect(client, userdata, flags, rc):
     if rc == 0:
         client.connected_flag = True
         print("Connected successfully! Returned code:", rc)
-        start_pings()
+        client.subscribe("GMMCO/Hub/PingRequest")
     else:
         print("Bad connection. Returned code:", rc)
 
 def on_message(client, userdata, msg):
     try:
+        topic = msg.topic
         payload = json.loads(msg.payload.decode("utf-8"))
-        lock_instruction = payload.get('lock_instruction')
-
-        if lock_instruction == 'lock':
-            lock_doors()
-        elif lock_instruction == 'unlock':
-            unlock_doors()
+        
+        if msg.topic == "GMMCO/Hub/PingRequest":
+            client.publish("GMMCO/PROGRAM/PingResponse", "Pong")
+            print("PingPong response sent")
+            return
+                        
         else:
-            print(f"Unknown Instruction Recived: {lock_instruction}")
+            lock_instruction = payload.get('lock_instruction')
+
+            if lock_instruction == 'lock':
+                lock_doors()
+            elif lock_instruction == 'unlock':
+                unlock_doors()
+            else:
+                print(f"Unknown Instruction Received: {lock_instruction}")
 
     except json.JSONDecodeError:
         print("Cannot decode data")
@@ -49,26 +57,14 @@ def auto_lock():
         lock_doors()
         print(f"Automatic Door Locks Engaged {current_time}")
 
-def start_pings():
-    try:
-        while True:
-            time.sleep(60)
-            ping_message = {
-                'message': 'ping',
-                'timestamp': datetime.now().strftime("%d-%m-%Y %H:%M")
-        }
-            client.publish("GMMCO/Locks/ping",json.dumps(ping_message))
-    except KeyboardInterrupt:
-        print("Disconnected from Hub")
-        client.disconnect()
-        client.loop_stop()
-
-# Set callbacks
 client.on_connect = on_connect
 client.on_message = on_message
 
-# Connect to MQTT Broker
-client.connect(broker_address, broker_port)
+try:
+    # Connect to the MQTT broker
+    client.connect("broker.hivemq.com", 1883)
+except Exception as e:
+    print(f"Failed to connect to broker: {e}")
+    exit(1)
 
-# Start MQTT loop
 client.loop_forever()
