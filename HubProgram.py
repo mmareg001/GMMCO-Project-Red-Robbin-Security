@@ -6,14 +6,14 @@ import time
 
 # code for creating database tables
 
-conn = sqlite3.connect("GMMCO-Project/HubDatabase")
-cursor = conn.cursor()
+#conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+#cursor = conn.cursor()
 
 #sql = '''CREATE TABLE UserTable(
 #    USERNAME CHAR(30) NOT NULL,
 #    PASSWORD CHAR(60) NOT NULL
 #)'''
-cursor.execute(sql)
+#cursor.execute(sql)
 
 # mqtt methods
 
