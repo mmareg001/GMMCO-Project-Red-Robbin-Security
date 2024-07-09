@@ -6,7 +6,7 @@ import time
 
 # code for creating database tables
 
-#conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+#conn = sqlite3.connect("GMMCO-Project/hubDatabase")
 #cursor = conn.cursor()
 
 #sql = '''CREATE TABLE UserTable(
@@ -61,7 +61,7 @@ class UserProgram(Program):
             client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
 
     def fetchCredentials(self):
-        conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+        conn = sqlite3.connect("GMMCO-Project/hubDatabase")
         cursor = conn.cursor()
         cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
         result = cursor.fetchone()
@@ -74,7 +74,7 @@ class UserProgram(Program):
     def changePassword(data):
         if self.Password != data:
             data = encryptVar(data)
-            conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+            conn = sqlite3.connect("GMMCO-Project/hubDatabase")
             cursor = conn.cursor()
             cursor.execute("UPDATE UserTable SET PASSWORD = ? WHERE PASSWORD = ?", var1 = data, var2 = self.Password)
             conn.commit()
@@ -85,7 +85,7 @@ class UserProgram(Program):
     
     def changeUsername(data):
         if self.Username != data:
-            conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+            conn = sqlite3.connect("GMMCO-Project/hubDatabase")
             cursor = conn.cursor()
             cursor.execute("UPDATE UserTable SET USERNAME = ? WHERE USERNAME = ?", var1 = data, var2 = self.Username)
             conn.commit()
@@ -103,7 +103,6 @@ def topicFiltering(client, userdata, msg):
     data = msg.payload.decode() # decodes the msg
 
     if topic == "GMMCO/User/Verification": # checks the topic and follows depending on what it is 
-
         UserProgramInstance.verifyLogin(client, userdata, msg, data) # runs the verify password function
 
     elif topicSplit[-1] == "PingResponse":
@@ -116,7 +115,7 @@ def topicFiltering(client, userdata, msg):
         else:
             tempTimer += 1
 
-    elif topic == "GMMCO/Tracker/?Warning?":
+    elif topicSplit[1] == "Tracker" and topicSplit[-1] == "Warning":
         trackerWarning(data)
 
     elif topic == "GMMCO/Lock/State": ###
@@ -140,6 +139,10 @@ def topicFiltering(client, userdata, msg):
     else:
         print("Unhandled topic:", topic) # prints the topic, this is for debugging
         print(data)
+
+def trackerWarning(data):
+    print(data)
+    client.publish("GMMCO/Hub/User/TrackerWarning", data)
 
 def userLock(data):
     if eval(data) == True:
@@ -202,7 +205,6 @@ client.loop_start()
 time.sleep(1)
 while True:
     pingRequest(startTime, Programs)
-    time.sleep(1)
     #if UserProgramInstance.isAuthed == True:
 
 
