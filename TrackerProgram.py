@@ -18,18 +18,18 @@ def on_connect(client, userdata, flags, rc):
         print("Connected successfully! Returned code:", rc)
         client.subscribe("GMMCO/Hub/Tracker/#")
         client.subscribe("GMMCO/Hub/PingRequest")
+        client.subscribe("owntracks/km/#")
     else:
         print("Bad connection. Returned code:", rc)
 
 # Connect to normalised database
 def trackerInfoDatabase(tracker_id):
-    conn = sqlite3.connect('tracker_DB.db')
+    conn = sqlite3.connect('GMMCO-Project/trackers.db') #CHANGE THIS DEPENDING ON FILE LOCATION
     cursor = conn.cursor()
     cursor.execute('''
-    SELECT trackers.tracker_id, trackers.tracker_name, trackers.radius, locations.room_name
+    SELECT id,name,region_center_lat,region_center_lon, radius
     FROM trackers
-    INNER JOIN locations ON trackers.location_id = locations.room_id
-    WHERE trackers.tracker_id = ?
+    WHERE id = ?
     ''', (tracker_id,))
 
     result = cursor.fetchone()
@@ -37,10 +37,11 @@ def trackerInfoDatabase(tracker_id):
 
     if result:
         return {
-            'tracker_id': result[0],
-            'tracker_name': result[1],
-            'radius': result[2],
-            'room_name': result[3]
+            'id': result[0],
+            'name': result[1],
+            'region_lat': result[2],
+            'region_lon': result[3],
+            'radius': result[4]
         }
     else:
         return None
@@ -63,62 +64,64 @@ def reverseGeocode(lat, lon):
     return location.address if location else "Unknown Location"
 
 # Send a warning message if the tracker goes past the radius
-def send_warning_message(tracker_name, address):
+def send_warning_message(tracker_name,longitude,latitude, address):
     update_time = datetime.now().strftime("%d-%m-%Y %H:%M")
     warning_message = {
         'tracker_name': tracker_name,
         'update_time': update_time,
         'message': f'Warning: Tracker {tracker_name} has left the property',
+        'longitude': longitude,
+        'latitude': latitude,
         'address': f'Current address = {address}'
     }
-    client.publish(f"GMMCO/Tracker/{tracker_name}/warning", json.dumps(warning_message))
+    client.publish(f"GMMCO/Tracker/{tracker_name}/Warning", json.dumps(warning_message))
     print(f"Sent warning message: {warning_message}")
 
 # Message confirming the tracker is in the right place
-def send_home_message(tracker_name, location_name):
+def send_home_message(tracker_name):
     home_message = {
         'tracker_name': tracker_name,
-        'message': f'Tracker {tracker_name} is at {location_name}'
+        'message': f'{tracker_name} is at home'
     }
-    client.publish(f"GMMCO/Tracker/{tracker_name}/home", json.dumps(home_message))
+    client.publish(f"GMMCO/Tracker/{tracker_name}/Home", json.dumps(home_message))
     print(f"Sent home message: {home_message}")
 
 def on_message(client, userdata, msg):
+    global startTime
+    print(msg.topic)
+    data = json.loads(msg.payload.decode("utf8"))
+    print(data)
     try:
         if msg.topic == "GMMCO/Hub/PingRequest":
-            client.publish("GMMCO/PROGRAM/PingResponse", "Pong")
+            client.publish("GMMCO/Tracker/PingResponse", "Pong")
             print("PingPong response sent")
             return
-        
-        data = json.loads(msg.payload.decode("utf8"))  
-        
-        tracker_id = topic.split('/')[1] if len(topic.split('/')) > 1 else 'Unknown'
-        
-        latitude = data.get('lat')
-        longitude = data.get('lon')
-        tid = data.get('tid', 'Unknown')  
-        # Tracker Identifier from the payload
+        if int((time.time() - startTime)%10) == 0:
+            tracker_id = data.get('tid')
+            latitude = data.get('lat')
+            longitude = data.get('lon')
+            # Tracker Identifier from the payload
 
-        if tracker_id == 'Unknown' or latitude is None or longitude is None:
-            print("Insufficient data in message")
-            return
+            if tracker_id == 'Unknown' or latitude is None or longitude is None:
+                print("Insufficient data in message")
+                return
 
-        # Use the tracker ID to get tracker information from the database
-        tracker_info = trackerInfoDatabase(tracker_id)
-        if not tracker_info:
-            print(f"No tracker info found for ID {tracker_id}")
-            return
+            # Use the tracker ID to get tracker information from the database
+            tracker_info = trackerInfoDatabase(tracker_id)
+            if not tracker_info:
+                print(f"No tracker info found for ID {tracker_id}")
+                return
 
-        # Calculate the distance between the current location and home
-        distance = haversine(latitude, longitude, tracker_info['latitude'], tracker_info['longitude'])
-        within_boundaries = distance <= tracker_info['radius']
+            # Calculate the distance between the current location and home
+            distance = haversine(latitude, longitude, tracker_info['region_lat'], tracker_info['region_lon'])
+            within_boundaries = distance <= tracker_info['radius']
 
-        # Respond if the tracker is outside the radius
-        if distance > tracker_info['radius']:
-            address = reverseGeocode(latitude, longitude)
-            send_warning_message(tracker_info['tracker_name'], address)
-        else:
-            send_home_message(tracker_info['tracker_name'], tracker_info['location_name'])
+            # Respond if the tracker is outside the radius
+            if distance > tracker_info['radius']:
+                address = reverseGeocode(latitude, longitude)
+                send_warning_message(tracker_info['name'],longitude,latitude,address)
+            else:
+                send_home_message(tracker_info['name'])
 
     except json.JSONDecodeError:
         print("Cannot decode data")
@@ -135,4 +138,5 @@ except Exception as e:
     print(f"Failed to connect to broker: {e}")
     exit(1)
 
+startTime = time.time()
 client.loop_forever()

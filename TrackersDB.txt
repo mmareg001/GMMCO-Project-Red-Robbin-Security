@@ -1,6 +1,6 @@
 import sqlite3
 
-conn = sqlite3.connect('trackers.db')
+conn = sqlite3.connect('GMMCO-Project/trackers.db')
 cursor = conn.cursor()
 
 # Create a table to store tracker information
@@ -17,7 +17,7 @@ cursor.execute('''
 # Insert example data
 cursor.execute('''
     INSERT OR REPLACE INTO trackers (id, name, region_center_lat, region_center_lon, radius)
-    VALUES ('km', 'Tracker KM', 37.7749, -122.4194, 50.0)
+    VALUES ('km', 'Tracker KM', 50.4056402, -1.5002075, 50.0)
 ''')
 
 conn.commit()
