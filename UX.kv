@@ -1,0 +1,834 @@
+MDScreen:
+    id: main_screen
+    MDNavigationLayout:
+        id: navlayout
+        MDScreenManager:
+            id: screen_manager
+            LoginScreen:
+                name: 'login'
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "Home"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+                        
+                        MDTopAppBarTitle:
+                            text: 'Login'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                    MDCard:
+                        size_hint: None, None
+                        size: '350dp', '450dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        elevetion: 10
+                        padding: '25dp','25dp','25dp','25dp'
+                        spacing: '25dp'
+                        orientation: 'vertical'
+
+                        MDLabel:
+                            markup: True
+                            text:'Welcome'
+                            font_size: '150'
+                            halign: 'center'
+                            size_hint_y: None
+                            padding: 15
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+                            bold: True
+
+                        MDLabel:
+                            text:app.status
+                            on_text: 
+                            font_size: '120dp'
+                            halign: 'center'
+                            size_hint_y: None
+                            padding: 10
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+
+                        MDTextField:
+                            id: username
+                            size_hint_x: None
+                            height: '50dp'
+                            width: '250dp'
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+                            text: app.username
+                            on_text: app.update(self.text)
+                            MDTextFieldHintText:
+                                text: 'username'
+                            MDTextFieldLeadingIcon:
+                                icon: 'account'
+
+
+                        MDTextField:
+                            id: password
+                            size_hint_x: None
+                            height: '50dp'
+                            width: '250dp'
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+                            password: True
+                            text: app.password
+                            on_text: app.password = self.text
+                            MDTextFieldHintText:
+                                text: 'password'
+                            MDTextFieldLeadingIcon:
+                                icon: 'lock'
+                            MDTextFieldTrailingIcon:
+                                icon: 'eye-off'
+                                
+
+                        MDButton:
+                            style: 'elevated'
+                            pos_hint:{'center_x': .5}
+                            on_release: app.login()       
+
+                            MDButtonText:
+                                text: 'LOGIN'
+                                font_size: '15dp'
+                                
+                        MDButton:
+                            style: 'elevated'
+                            pos_hint:{'center_x': .5}
+                            on_release: app.clear()
+                            MDButtonText:
+                                text: 'CLEAR'
+                                font_size: '15dp'
+                            
+                    MDLabel:
+                        text: 'GMMCO'
+                        halign: 'center'
+                        pos_hint:{'center_x': .5, 'center_y': .5} 
+
+
+            HomeScreen:     
+                name: 'home'
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "Home"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'Home'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'account-circle'
+                                on_release: screen_manager.current = 'account'
+                        
+                    MDGridLayout:
+                        size_hint_y: .75
+                        cols: 2
+                        padding: '15dp','15dp','15dp','15dp'
+                        spacing: '15dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        #Home Screen Layout
+                        MDCard:
+                            padding: '10dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top': 1, 'left': 1}
+                            style: 'elevated'
+                            on_release: screen_manager.current = 'tracker'
+                            MDRelativeLayout:
+                                MDIconButton:
+                                    icon: 'map-marker'
+                                    pos_hint:{'center_x': .5, 'center_y': .5}
+                                    on_release: screen_manager.current = 'tracker'
+                                
+                                MDLabel:
+                                    text: 'Tracker'
+                                    adaptive_size: True
+                                    color: 'gray'
+                                    pos: '12dp', '12dp'
+
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'right':1}
+                            style: 'elevated'
+                            on_release: screen_manager.current = 'lock'
+                            MDRelativeLayout:
+                                MDIconButton:
+                                    icon: 'lock'
+                                    font_size: '200dp'
+                                    pos_hint:{'center_x': .5, 'center_y': .5}
+                                    on_release: screen_manager.current = 'lock'
+                                
+                                MDLabel:
+                                    text: 'Locks'
+                                    adaptive_size: True
+                                    color: 'gray'
+                                    pos: '12dp', '12dp'
+                        
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'left':1}
+                            style: 'elevated'
+                            on_release: screen_manager.current = 'camera'
+                            MDRelativeLayout:
+                                MDIconButton:
+                                    icon: 'cctv'
+                                    icon_size: '150dp'
+                                    pos_hint:{'center_x': .5, 'center_y': .5}
+                                    on_release: screen_manager.current = 'camera'
+                                
+                                MDLabel:
+                                    text: 'Cameras'
+                                    adaptive_size: True
+                                    color: 'gray'
+                                    pos: '12dp', '12dp'
+
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'right':1}
+                            style: 'elevated'
+                            on_release: screen_manager.current = 'settings'
+                            MDRelativeLayout:
+                                MDIconButton:
+                                    icon: 'cog'
+                                    icon_size: '150dp'
+                                    pos_hint:{'center_x': .5, 'center_y': .5}
+                                    on_release: screen_manager.current = 'settings'
+                                
+                                MDLabel:
+                                    text: 'Settings'
+                                    adaptive_size: True
+                                    color: 'gray'
+                                    pos: '12dp', '12dp'
+
+            SettingsScreen:
+                name: "settings"
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "settings"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'Settings'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'account-circle'
+                                on_release: screen_manager.current = 'account'
+
+                    MDGridLayout:
+                        size_hint_y: .75
+                        cols: 2
+                        padding: '15dp','15dp','15dp','15dp'
+                        spacing: '15dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        #Home Screen Layout
+                        MDCard:
+                            padding: '10dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top': 1, 'left': 1}
+                            style: 'elevated'
+                            on_release: screen_manager.current = 'detail'
+                            MDRelativeLayout:
+                                MDIconButton:
+                                    icon: 'account'
+                                    pos_hint:{'center_x': .5, 'center_y': .5}
+                                    on_release: screen_manager.current = 'detail'
+                                
+                                MDLabel:
+                                    text: 'Change Credentials'
+                                    adaptive_size: True
+                                    color: 'gray'
+                                    pos: '12dp', '12dp'
+
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'right':1}
+                            style: 'elevated'
+                            on_release: screen_manager.current = 'login'
+                            MDRelativeLayout:
+                                MDIconButton:
+                                    icon: 'logout'
+                                    font_size: '200dp'
+                                    pos_hint:{'center_x': .5, 'center_y': .5}
+                                    on_release: screen_manager.current = 'login'
+                                
+                                MDLabel:
+                                    text: 'Logout'
+                                    adaptive_size: True
+                                    color: 'gray'
+                                    pos: '12dp', '12dp'
+
+            TrackerScreen:
+                name: "tracker"
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "tracker"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'Tracker'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'account-circle'
+                                on_release: screen_manager.current = 'account'
+                    MapView:
+                        id: map
+                        zoom: 17
+                        lat: app.lati
+                        lon: app.long
+
+                        MapMarkerPopup:
+                            lat: app.lati
+                            lon: app.long
+
+                        MDLabel:
+                            text: app.cLocation
+                            color: (0,0,0,1)
+                            halign: 'right'
+                            valign: 'bottom'
+
+                        
+
+            CameraScreen:
+                name: "camera"
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "camera"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'Camera'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'account-circle'
+                                on_release: screen_manager.current = 'account'
+                    
+                    MDGridLayout:
+                        size_hint_y: .75
+                        cols: 2
+                        padding: '15dp','15dp','15dp','15dp'
+                        spacing: '15dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'right':1}
+                            style: 'elevated'
+                            orientation:'vertical'
+                            MDLabel:
+                                text: 'Camera 1'
+                            Video:
+                                source: 'vid/test.mp4'
+                                state: 'play'
+                                options: {'eos': 'loop'}
+                                allow_stretch: False
+
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'right':1}
+                            style: 'elevated'
+                            orientation:'vertical'
+                            MDLabel:
+                                text: 'Camera 2'
+                            Video:
+                                source: 'vid/test.mp4'
+                                state: 'play'
+                                options: {'eos': 'loop'}
+                                allow_stretch: False
+
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'right':1}
+                            style: 'elevated'
+                            orientation:'vertical'
+                            MDLabel:
+                                text: 'Camera 3'
+                            Video:
+                                source: 'vid/test.mp4'
+                                state: 'play'
+                                options: {'eos': 'loop'}
+                                allow_stretch: False
+
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'right':1}
+                            style: 'elevated'
+                            orientation:'vertical'
+                            MDLabel:
+                                text: 'Camera 4'
+                                pos_hint: {'top': 0.5}
+                            Video:
+                                source: 'vid/test.mp4'
+                                state: 'play'
+                                options: {'eos': 'loop'}
+                                allow_stretch: False
+
+                        
+
+
+            LockScreen:
+                name: "lock"
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "lock"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'Locks'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'account-circle'
+                                on_release: screen_manager.current = 'account'
+                    
+                    MDGridLayout:
+                        size_hint_y: .75
+                        cols: 1
+                        padding: '15dp','15dp','15dp','15dp'
+                        spacing: '15dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        MDCard:
+                            size_hint: None, None
+                            size: '400dp', '450dp'
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+                            elevetion: 10
+                            padding: '25dp','25dp','25dp','25dp'
+                            spacing: '25dp'
+                            orientation: 'vertical'
+                            MDLabel:
+                                text: 'Locks'
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 10
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                bold: True
+
+                            MDLabel:
+                                text: app.lockState
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 10
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                            
+                            MDButton:
+                                style: 'elevated'
+                                pos_hint:{'center_x': .5}
+                                on_release: app.lock()
+                                MDButtonText:
+                                    text: 'Lock'
+                                    font_size: '15dp'
+                            MDButton:
+                                style: 'elevated'
+                                pos_hint:{'center_x': .5}
+                                on_release: app.unlock()
+                                MDButtonText:
+                                    text: 'Unlock'
+                                    font_size: '15dp'
+
+            DeviceScreen:
+                name: "device"
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "device status"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'About'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'account-circle'
+                                on_release: screen_manager.current = 'account'
+
+                    MDGridLayout:
+                        size_hint_y: .75
+                        cols: 1
+                        padding: '15dp','15dp','15dp','15dp'
+                        spacing: '15dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        MDCard:
+                            size_hint: None, None
+                            size: '400dp', '450dp'
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+                            elevetion: 10
+                            padding: '25dp','25dp','25dp','25dp'
+                            spacing: '25dp'
+                            orientation: 'vertical'
+                            MDLabel:
+                                text:'Connected Devices'
+                                on_text: 
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 5
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                bold: True
+                            
+                            MDLabel:
+                                text:app.statusU
+                                on_text: 
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 5
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+
+                            MDLabel:
+                                text:app.statusC
+                                on_text: 
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 5
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+
+                            MDLabel:
+                                text:app.statusT
+                                on_text: 
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 5
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+
+                            MDLabel:
+                                text:app.statusL
+                                on_text: 
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 5
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                            
+                            MDLabel:
+                                text:app.statusA
+                                on_text: 
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 5
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+
+
+            AccountScreen:
+                name: 'account'
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "about"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'About'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'home'
+                                on_release: screen_manager.current = 'home'
+
+                    MDGridLayout:
+                        size_hint_y: .75
+                        cols: 1
+                        padding: '15dp','15dp','15dp','15dp'
+                        spacing: '15dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        MDCard:
+                            size_hint: None, None
+                            size: '400dp', '450dp'
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+                            elevetion: 10
+                            padding: '25dp','25dp','25dp','25dp'
+                            spacing: '25dp'
+                            orientation: 'vertical'
+
+                            MDLabel:
+                                text:app.status
+                                on_text: 
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 10
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                bold: True
+
+                            MDLabel:
+                                text:'Logged in as:'
+                                font_size: '400dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 15
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                bold: True
+
+                            MDLabel:
+                                text: app.username
+                                font_size: '100dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 15
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+
+                            MDButton:
+                                style: 'elevated'
+                                pos_hint:{'center_x': .5}
+                                on_release: 
+                                    screen_manager.current = 'login'
+                                    app.clear()
+                                MDButtonText:
+                                    text: 'Logout'
+                                    font_size: '15dp'
+
+                            MDButton:
+                                style: 'elevated'
+                                pos_hint:{'center_x': .5}
+                                on_release: 
+                                    screen_manager.current = 'detail'
+                                MDButtonText:
+                                    text: 'Change Username/Password'
+                                    font_size: '15dp'
+
+                            MDLabel:
+                                text: 'GMMCO'
+                                halign: 'center'
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+
+            DetailScreen:
+                name: 'detail'
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "about"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'Details'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'account-circle'
+                                on_release: screen_manager.current = 'account'
+
+                    MDGridLayout:
+                        size_hint_y: .75
+                        cols: 1
+                        padding: '15dp','15dp','15dp','15dp'
+                        spacing: '15dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        MDCard:
+                            size_hint: None, None
+                            size: '400dp', '450dp'
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+                            elevetion: 10
+                            padding: '25dp','25dp','25dp','25dp'
+                            spacing: '25dp'
+                            orientation: 'vertical'
+                        
+
+    MDNavigationDrawer:
+        id:nav_drawer
+        radius: 0, dp(16), dp(16), 0
+
+        MDNavigationDrawerMenu:
+
+            MDNavigationDrawerLabel:
+                text: 'GMMCO'
+
+            MDNavigationDrawerDivider:
+
+            MDNavigationDrawerItem:
+                text: 'home'
+
+                on_release: 
+                    nav_drawer.set_state('close')
+                    screen_manager.current = 'home'
+
+                MDNavigationDrawerItemLeadingIcon:
+                    icon: 'home'
+
+                MDNavigationDrawerItemText:
+                    text: 'Home'
+
+                MDNavigationDrawerItemTrailingText:
+
+
+            MDNavigationDrawerDivider:
+
+            MDNavigationDrawerItem:
+                text: 'tracker'
+                on_release: 
+                    nav_drawer.set_state('close')
+                    screen_manager.current = 'tracker'
+
+                MDNavigationDrawerItemLeadingIcon:
+                    icon: 'map-marker'
+
+                MDNavigationDrawerItemText:
+                    text: 'Tracker'
+
+                MDNavigationDrawerItemTrailingText:
+
+
+            MDNavigationDrawerDivider:
+
+            MDNavigationDrawerItem:
+                text: 'lock'
+                on_release: 
+                    nav_drawer.set_state('close')
+                    screen_manager.current = 'lock'
+
+                MDNavigationDrawerItemLeadingIcon:
+                    icon: 'lock'
+
+                MDNavigationDrawerItemText:
+                    text: 'Locks'
+
+                MDNavigationDrawerItemTrailingText:
+
+
+            MDNavigationDrawerDivider:
+
+            MDNavigationDrawerItem:
+                text: 'camera'
+                on_release: 
+                    nav_drawer.set_state('close')
+                    screen_manager.current = 'camera'
+
+                MDNavigationDrawerItemLeadingIcon:
+                    icon: 'cctv'
+
+                MDNavigationDrawerItemText:
+                    text: 'Cameras'
+
+                MDNavigationDrawerItemTrailingText:
+
+
+            MDNavigationDrawerDivider:
+
+            MDNavigationDrawerItem:
+                text: 'settings'
+                on_release: 
+                    nav_drawer.set_state('close')
+                    screen_manager.current = 'settings'
+
+                MDNavigationDrawerItemLeadingIcon:
+                    icon: 'cog'
+
+                MDNavigationDrawerItemText:
+                    text: 'Settings'
+
+                MDNavigationDrawerItemTrailingText:
+
+
+            MDNavigationDrawerDivider:
+
+            MDNavigationDrawerItem:
+                text: 'Device'
+                on_release: 
+                    nav_drawer.set_state('close')
+                    screen_manager.current = 'device'
+
+                MDNavigationDrawerItemLeadingIcon:
+                    icon: 'connection'
+
+                MDNavigationDrawerItemText:
+                    text: 'Connections'
+
+                MDNavigationDrawerItemTrailingText:
+
+
+            MDNavigationDrawerDivider:
