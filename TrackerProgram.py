@@ -6,11 +6,6 @@ from math import radians, cos, sin, sqrt, atan2
 from geopy.geocoders import Nominatim
 import time
 
-# Create MQTT client instance
-client = mqtt.Client()
-
-topic = "GMMCO/Tracker"
-
 # MQTT callback function for on_connect
 def on_connect(client, userdata, flags, rc):
     if rc == 0:
@@ -69,7 +64,6 @@ def send_warning_message(tracker_name,longitude,latitude, address):
     warning_message = {
         'tracker_name': tracker_name,
         'update_time': update_time,
-        'message': f'Warning: Tracker {tracker_name} has left the property',
         'longitude': longitude,
         'latitude': latitude,
         'address': f'Current address = {address}'
@@ -127,7 +121,8 @@ def on_message(client, userdata, msg):
         print("Cannot decode data")
     except Exception as e:
         print(f"An error occurred: {e}")
-
+        
+client = mqtt.Client()
 client.on_connect = on_connect
 client.on_message = on_message
 
