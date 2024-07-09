@@ -2,54 +2,48 @@ import paho.mqtt.client as mqtt
 import json                      
 from datetime import datetime, time
 import time
+import keyboard
 
-broker_address = "broker.hivemq.com"
-broker_port = 1883
-
-client = mqtt.Client()
-
-topic = "GMMCO/Lock"
+lock_state = True
 
 def on_connect(client, userdata, flags, rc):
     if rc == 0:
         client.connected_flag = True
         print("Connected successfully! Returned code:", rc)
         client.subscribe("GMMCO/Hub/PingRequest")
+        client.subscribe("GMMCO/Hub/Lock")
     else:
         print("Bad connection. Returned code:", rc)
 
 def on_message(client, userdata, msg):
+    global lock_state
     try:
         topic = msg.topic
-        payload = json.loads(msg.payload.decode("utf-8"))
+        data = json.loads(msg.payload.decode("utf-8"))
         
         if msg.topic == "GMMCO/Hub/PingRequest":
-            client.publish("GMMCO/PROGRAM/PingResponse", "Pong")
+            client.publish("GMMCO/Lock/PingResponse", "Pong")
             print("PingPong response sent")
             return
                         
-        else:
-            lock_instruction = payload.get('lock_instruction')
-
-            if lock_instruction == 'lock':
-                lock_doors()
-            elif lock_instruction == 'unlock':
-                unlock_doors()
+        if msg.topic == "GMMCO/Hub/Lock":
+            if data == "True":
+                lock_state = True
+                send_lock_state(lock_state)
             else:
-                print(f"Unknown Instruction Received: {lock_instruction}")
+                lock_state = False
+                send_lock_state(lock_state)
+        
+        else:
+            print(topic)
 
     except json.JSONDecodeError:
         print("Cannot decode data")
     except Exception as e:
         print(f"An error occurred: {e}")
 
-def lock_doors():
-    print("Doors Locking")
-    client.publish(topic, json.dumps({"status": "locked"}))
-
-def unlock_doors():
-    print("Doors Unlock Activated")
-    client.publish(topic, json.dumps({"status": "unlocked"}))
+def send_lock_state(lock_state):
+    client.publish("GMMCO/Lock/LockState", str(lock_state))
 
 def auto_lock():
     current_time = datetime.now().time()
@@ -57,6 +51,7 @@ def auto_lock():
         lock_doors()
         print(f"Automatic Door Locks Engaged {current_time}")
 
+client = mqtt.Client()
 client.on_connect = on_connect
 client.on_message = on_message
 
@@ -67,4 +62,10 @@ except Exception as e:
     print(f"Failed to connect to broker: {e}")
     exit(1)
 
-client.loop_forever()
+client.loop_start()
+while True:
+    try:
+        print(keyboard.read_key())
+    except Exception as e:
+        print(f"Failed to connect to broker: {e}")
+        exit(1) #exits the program
