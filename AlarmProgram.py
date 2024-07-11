@@ -88,7 +88,6 @@ def sound_alarm():
         playsound('/path/file.mp3')
     except Exception as e:                                      #exception handling to avoid error such an empty file or unsupported format
         print(f"An error occurred: {e}")
-
 client=mqtt.Client()
 client.on_publish = on_publish
 client.on_message = on_message
@@ -96,7 +95,4 @@ client.on_connect = on_connect
 client.on_disconnect = on_disconnect
 client.connect("broker.hivemq.com", 1883)
 
-client.loop_start()                     #starts a loop that dispatches callback
-
-
-
+client.loop_start()                     #starts a loop that dispatches callbarm
