@@ -3,6 +3,7 @@ import json
 from datetime import datetime, time
 import time
 import keyboard
+from pynput import keyboard
 
 lock_state = True
 
@@ -51,9 +52,23 @@ def auto_lock():
         lock_doors()
         print(f"Automatic Door Locks Engaged {current_time}")
 
+def on_press(space):
+    global lock_state
+    try:
+        if lock_state == True:
+            lock_state = False
+        else:
+            lock_state = True
+        send_lock_state(lock_state)
+    except AttributeError:
+        print('special key {0} pressed'.format(key))
+
+
 client = mqtt.Client()
 client.on_connect = on_connect
 client.on_message = on_message
+
+listener = keyboard.Listener(on_press=on_press)
 
 try:
     # Connect to the MQTT broker
