@@ -101,6 +101,7 @@ def topicFiltering(client, userdata, msg):
     topic = msg.topic # find topic for debugging
     topicSplit = topic.split("/") #splits the topic into a list seperated by /
     data = msg.payload.decode() # decodes the msg
+    print(data)
 
     if topic == "GMMCO/User/Verification": # checks the topic and follows depending on what it is 
         UserProgramInstance.verifyLogin(client, userdata, msg, data) # runs the verify password function
@@ -116,6 +117,7 @@ def topicFiltering(client, userdata, msg):
             tempTimer += 1
 
     elif topicSplit[1] == "Tracker" and topicSplit[-1] == "Warning":
+        data = json.loads(msg.payload.decode())
         trackerWarning(data)
 
     elif topic == "GMMCO/Lock/State": ###
@@ -138,11 +140,18 @@ def topicFiltering(client, userdata, msg):
 
     else:
         print("Unhandled topic:", topic) # prints the topic, this is for debugging
-        print(data)
 
 def trackerWarning(data):
-    print(data)
-    client.publish("GMMCO/Hub/User/TrackerWarning", data)
+    longitude = data.get('longitude')
+    latitude = data.get('latitude')
+    tracker_name = data.get('tracker_name')
+    print(longitude, latitude, tracker_name)
+    locationMessage = {
+        'tracker_name': tracker_name,
+        'longitude':longitude,
+        'latitude':latitude
+    }
+    client.publish("GMMCO/Hub/User/TrackerWarning", json.dumps(locationMessage))
 
 def userLock(data):
     if eval(data) == True:
