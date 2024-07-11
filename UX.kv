@@ -716,20 +716,57 @@ MDScreen:
                             spacing: '25dp'
                             orientation: 'vertical'
 
+                            MDLabel:
+                                markup: True
+                                text:'Change Credentials'
+                                font_size: '150'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 15
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                bold: True
+
+                            MDTextField:
+                                id: username
+                                size_hint_x: None
+                                height: '50dp'
+                                width: '250dp'
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                on_text: app.newUsername = self.text
+                                MDTextFieldHintText:
+                                    text: 'username'
+                                MDTextFieldLeadingIcon:
+                                    icon: 'account'
+
+
                             MDButton:
                                 style: 'elevated'
                                 pos_hint:{'center_x': .5}
-                                on_release: app.usernameBox() 
-      
-
+                                on_release: app.changeUsername() 
                                 MDButtonText:
                                     text: 'Change Username'
                                     font_size: '15dp'
                                     
+                            MDTextField:
+                                id: password
+                                size_hint_x: None
+                                height: '50dp'
+                                width: '250dp'
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                password: True
+                                on_text: app.newPassword = self.text
+                                MDTextFieldHintText:
+                                    text: 'password'
+                                MDTextFieldLeadingIcon:
+                                    icon: 'lock'
+                                MDTextFieldTrailingIcon:
+                                    icon: 'eye-off'
+
+
                             MDButton:
                                 style: 'elevated'
                                 pos_hint:{'center_x': .5}
-                                on_release: app.passwordBox()
+                                on_release: app.changePassword()
                                 MDButtonText:
                                     text: 'Change Password'
                                     font_size: '15dp'
