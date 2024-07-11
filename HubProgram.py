@@ -6,8 +6,8 @@ import time
 
 # code for creating database tables
 
-conn = sqlite3.connect("GMMCO-Project/HubDatabase")
-cursor = conn.cursor()
+#conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+#cursor = conn.cursor()
 
 #sql = '''CREATE TABLE UserTable(
 #    USERNAME CHAR(30) NOT NULL,
@@ -37,7 +37,7 @@ def on_publish(client,userdata,rc): # on publish method, for checking
     print("Message sent")
 
 
-# program classes
+# program classes######
 
 class Program():
     def __init__(self):
@@ -61,7 +61,7 @@ class UserProgram(Program):
             client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
 
     def fetchCredentials(self):
-        conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+        conn = sqlite3.connect("GMMCO-Project/hubDatabase")
         cursor = conn.cursor()
         cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
         result = cursor.fetchone()
@@ -74,7 +74,7 @@ class UserProgram(Program):
     def changePassword(data):
         if self.Password != data:
             data = encryptVar(data)
-            conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+            conn = sqlite3.connect("GMMCO-Project/hubDatabase")
             cursor = conn.cursor()
             cursor.execute("UPDATE UserTable SET PASSWORD = ? WHERE PASSWORD = ?", var1 = data, var2 = self.Password)
             conn.commit()
@@ -85,7 +85,7 @@ class UserProgram(Program):
     
     def changeUsername(data):
         if self.Username != data:
-            conn = sqlite3.connect("GMMCO-Project/HubDatabase")
+            conn = sqlite3.connect("GMMCO-Project/hubDatabase")
             cursor = conn.cursor()
             cursor.execute("UPDATE UserTable SET USERNAME = ? WHERE USERNAME = ?", var1 = data, var2 = self.Username)
             conn.commit()
@@ -94,7 +94,7 @@ class UserProgram(Program):
         else:
             return 0 
 
-# program functions
+# program functions######
 
 def topicFiltering(client, userdata, msg):
     global tempTimer
@@ -103,7 +103,6 @@ def topicFiltering(client, userdata, msg):
     data = msg.payload.decode() # decodes the msg
 
     if topic == "GMMCO/User/Verification": # checks the topic and follows depending on what it is 
-
         UserProgramInstance.verifyLogin(client, userdata, msg, data) # runs the verify password function
 
     elif topicSplit[-1] == "PingResponse":
@@ -116,20 +115,19 @@ def topicFiltering(client, userdata, msg):
         else:
             tempTimer += 1
 
+    elif topicSplit[1] == "Tracker" and topicSplit[-1] == "Warning":
+        trackerWarning(data)
 
-    elif topic == "GMMCO/Tracker/?Warning?":
-        trackerWarning()
+    elif topic == "GMMCO/Lock/State": ###
+        lockState(data)
 
-    elif topic == "GMMCO/Lock/State":
-        lockState()
-
-    elif topic == "GMMCO/User/ChangePassword":
+    elif topic == "GMMCO/User/ChangePassword": ###
         UserProgramInstance.changePassword(data)
     
-    elif topic == "GMMCO/User/ChangeUsername":
+    elif topic == "GMMCO/User/ChangeUsername": ###
         UserProgramInstance.changeUsername(data)
 
-    elif topic == "GMMCO/User/AlarmResponse":
+    elif topic == "GMMCO/User/AlarmResponse": ###
         userAlarmResponse()
 
     elif topic == "GMMCO/User/Lock":
@@ -142,6 +140,10 @@ def topicFiltering(client, userdata, msg):
         print("Unhandled topic:", topic) # prints the topic, this is for debugging
         print(data)
 
+def trackerWarning(data):
+    print(data)
+    client.publish("GMMCO/Hub/User/TrackerWarning", data)
+
 def userLock(data):
     if eval(data) == True:
         client.publish("GMMCO/Hub/Lock", "True")
@@ -149,7 +151,7 @@ def userLock(data):
         client.publish("GMMCO/Hub/Lock", "False")
 
 def lockState(data):
-    client.publish("GMMCO/Hub/User/LockState")    
+    client.publish("GMMCO/Hub/User/LockState", data)    
     
 def pingResponse(topic):
     if topic == "User":
@@ -164,7 +166,7 @@ def pingResponse(topic):
         AlarmProgram.isConnected = "True"
 
 def pingRequest(startTime, Programs):
-    if int((time.time() - startTime)%15) == 0:
+    if int((time.time() - startTime)%45) == 0:
         for theProgram in Programs:
             theProgram.isConnected = "False"
         client.publish("GMMCO/Hub/PingRequest", "1")
@@ -176,7 +178,8 @@ def pingRequest(startTime, Programs):
 
 
 
-#main
+#main######
+
 client = mqtt.Client() # creates instance client
 client.on_connect = on_connect # assigns on_connect
 client.on_publish = on_publish # assings on_publish
@@ -202,7 +205,6 @@ client.loop_start()
 time.sleep(1)
 while True:
     pingRequest(startTime, Programs)
-    time.sleep(1)
     #if UserProgramInstance.isAuthed == True:
 
 
