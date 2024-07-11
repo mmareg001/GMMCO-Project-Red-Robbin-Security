@@ -34,6 +34,7 @@ def on_message(client, userdata, msg):
     topicFiltering(client, userdata, msg)
     
 def on_publish(client,userdata,rc): # on publish method, for checking
+    print(userdata)
     print("Message sent")
 
 
