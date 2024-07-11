@@ -63,7 +63,7 @@ class UserProgram(Program):
         print(self.isAuthed)
 
     def fetchCredentials(self):
-        conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+        conn = sqlite3.connect("hubDatabase")
         cursor = conn.cursor()
         cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
         result = cursor.fetchone()
@@ -75,7 +75,7 @@ class UserProgram(Program):
 
     def changePassword(self, data):
         if decryptVar(self.Password) != decryptVar(data):
-            conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+            conn = sqlite3.connect("hubDatabase")
             cursor = conn.cursor()
             cursor.execute("UPDATE UserTable SET PASSWORD = ? WHERE PASSWORD = ?", (data,self.Password))
             conn.commit()
@@ -87,7 +87,7 @@ class UserProgram(Program):
     
     def changeUsername(self, data):
         if self.Username != data:
-            conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+            conn = sqlite3.connect("hubDatabase")
             cursor = conn.cursor()
             cursor.execute("UPDATE UserTable SET USERNAME = ? WHERE USERNAME = ?", (data,self.Username))
             conn.commit()
@@ -128,11 +128,7 @@ def topicFiltering(client, userdata, msg):
         pingResponse(topicSplit[1])
 
     elif topic == "GMMCO/Alarm/IntruderDetected":
-        if tempTimer == 5: 
-            client.publish("GMMCO/Hub/User/IntruderDetected", "True")
-            tempTimer = 0
-        else:
-            tempTimer += 1
+        client.publish("GMMCO/Hub/User/IntruderDetected", "True")
 
     elif topicSplit[1] == "Tracker" and topicSplit[-1] == "Warning":
         data = json.loads(msg.payload.decode())
