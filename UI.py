@@ -17,7 +17,7 @@ from kivy.uix.videoplayer import *
 from kivymd.uix.dialog import *
 from kivymd.uix.expansionpanel import *
 from kivymd.uix.snackbar import *
-
+from kivy.uix.widget import Widget
 
 #mqtt imports
 import paho.mqtt.client as mqtt
@@ -75,11 +75,6 @@ def update(self, text): # text field editing function
     self.username = text
     
 
-def trackLoc(self): # tracker function
-    self.lati = latitude
-    self.long = longitude
-    pass
-
 def lock(self): # remote locking function
     if self.lockState == 'Unlocked':
         self.client.publish("GMMCO/User/Lock", True)
@@ -108,19 +103,90 @@ def alert(self): # alarm response function
             Widget(),
             MDButton(
                 MDButtonText(text="Disarm"),
-                style="text",
-                on_release= self.dialog.close()
+                style="outlined",
+                on_release= lambda x: self.dialog.dismiss(),
             ),
             MDButton(
                 MDButtonText(text="Alert"),
-                style="text",
-                on_release= self.dialog.close() 
+                style="outlined",
+                on_release= lambda x: self.dialog.dismiss(),
             ),
             spacing="8dp",
             
         ),
-    )
-    
+    ).open()
+
+def usernameBox(self):
+    MDDialog(       
+        MDDialogHeadlineText(
+            text="Enter new username",
+            halign="left",
+        ),
+        MDDialogContentContainer(
+            MDTextField(
+                MDTextFieldHintText(
+                    text = 'new username'
+                ),
+            ),
+        ),
+        MDDialogButtonContainer(
+            Widget(),
+            MDButton(
+                MDButtonText(text = 'Change'),
+                style = 'outlined',
+                on_release = self.changeUsername,
+            ),
+            MDButton(
+                MDButtonText(text = 'Close'),
+                style = 'outlined',
+                on_release = self.closeDialog,
+            ),
+        ),   
+    ).open()
+
+def passwordBox(self):
+    MDDialog(   
+        MDDialogHeadlineText(
+            text="Enter new password",
+            halign="left",
+        ),
+        MDDialogContentContainer(
+            MDTextField(
+                MDTextFieldHintText(
+                    text = 'new password',
+                    on_text = self.text,
+                ),
+            ),
+        ),
+        MDDialogButtonContainer(
+            Widget(),
+            MDButton(
+                MDButtonText(text = 'Change'),
+                style = 'outlined',
+                on_release = self.changePassword,
+            ),
+            MDButton(
+                MDButtonText(text = 'Close'),
+                style = 'outlined',
+                on_release = self.closeDialog,
+            ),
+        ),  
+    ).open()
+
+def getUsername(self, *args):
+    pass
+
+def changeUsername(self, instance):
+    user_input = self.dialog.content_cls.text
+    print("User input:", user_input)
+    self.close_dialog()
+    pass
+
+def changePassword(self, instance):
+    pass
+
+def closeDialog(self, instance):
+    self.dialog = None
 
 def player(self):
     videoplayer = VideoPlayer(source = '')
@@ -140,12 +206,14 @@ class GMMCO(MDApp):
     lati = NumericProperty()
     long = NumericProperty()
     lockState = StringProperty('')
-    dialog = None
     statusU = StringProperty('')
     statusC = StringProperty('')
     statusT = StringProperty('')
     statusL = StringProperty('')
     statusA = StringProperty('')
+    dialog = None
+    newUsername = StringProperty('')
+    newPassword = StringProperty('')
 
 #========================================================================================================================================================
 # MQTT FUNCTIONS
@@ -153,7 +221,7 @@ class GMMCO(MDApp):
     def on_connect(self, client, userdata, flags, rc): # method to connect and aheck connection
         if rc == 0:
             self.client.connect_flag = True
-            self.client.subscribe('GMMCO/#')
+            self.client.subscribe('GMMCO/Hub/#')
             self.status = 'Connected'
         else:
             self.status = 'Not Connected'
@@ -166,13 +234,16 @@ class GMMCO(MDApp):
         topic = msg.topic
         print("Message Recieved")
         data = msg.payload.decode()
+        print(data)
         if topic == "GMMCO/Hub/Verification": # user verification
             print(data)
             self.datal = eval(data)
             
-        elif topic == "GMMCO/Hub/TrackerWarning":
-            tData = data
-            return tData
+        elif topic == "GMMCO/Hub/User/TrackerWarning":
+            data = json.loads(data)
+            self.cLocation = data.get('tracker_name')
+            self.lati = data.get('latitude')
+            self.long = data.get('longitude')
         
         elif topic == "GMMCO/Hub/User/IntruderDetected": # get notification of alarm being triggered
             if eval(data) == True:
@@ -190,11 +261,13 @@ class GMMCO(MDApp):
         
         elif topic == "GMMCO/Hub/User/Connections": #check connection status of devices
             self.Connections = data.split(":")
-            self.statusU = self.Connections[0] + ' : ' + 'Connected' if self.Connections[1] == 'Ture' else self.Connections[0] + ' : ' + 'Not Connected'
-            self.statusC = self.Connections[2] + ' : ' + 'Connected' if self.Connections[3] == 'Ture' else self.Connections[2] + ' : ' + 'Not Connected'
-            self.statusT = self.Connections[4] + ' : ' + 'Connected' if self.Connections[5] == 'Ture' else self.Connections[4] + ' : ' + 'Not Connected'
-            self.statusL = self.Connections[6] + ' : ' + 'Connected' if self.Connections[7] == 'Ture' else self.Connections[6] + ' : ' + 'Not Connected'
-            self.statusU = self.Connections[8] + ' : ' + 'Connected' if self.Connections[9] == 'Ture' else self.Connections[8] + ' : ' + 'Not Connected'
+            self.statusU = self.Connections[0] + ' : ' + 'Connected' if self.Connections[1] == 'True' else self.Connections[0] + ' : ' + 'Not Connected'
+            self.statusC = self.Connections[2] + ' : ' + 'Connected' if self.Connections[3] == 'True' else self.Connections[2] + ' : ' + 'Not Connected'
+            self.statusT = self.Connections[4] + ' : ' + 'Connected' if self.Connections[5] == 'True' else self.Connections[4] + ' : ' + 'Not Connected'
+            self.statusL = self.Connections[6] + ' : ' + 'Connected' if self.Connections[7] == 'True' else self.Connections[6] + ' : ' + 'Not Connected'
+            self.statusU = self.Connections[8] + ' : ' + 'Connected' if self.Connections[9] == 'True' else self.Connections[8] + ' : ' + 'Not Connected'
+        else:
+            print("Unhandled topic:", topic) # prints the topic, this is for debugging
         
 
 #========================================================================================================================================================
@@ -223,10 +296,16 @@ class GMMCO(MDApp):
         self.clear = partial(clear, self)
         self.update = partial(update, self)
         self.alert = partial(alert, self)
-        self.trackLoc = partial(trackLoc, self)
+        #self.trackLoc = partial(trackLoc, self)
         self.player = partial(player, self)
         self.lock = partial(lock, self)
         self.unlock = partial(unlock, self)
+        self.changeUsername = partial(changeUsername, self)
+        self.changePassword = partial(changePassword, self)
+        self.usernameBox = partial(usernameBox, self)
+        self.passwordBox = partial(passwordBox, self)
+        self.closeDialog = partial(closeDialog, self)
+
         return Builder.load_file('GMMCO/GMMCO-Project/UX.kv')
     
     

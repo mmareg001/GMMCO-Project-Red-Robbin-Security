@@ -13,13 +13,13 @@ def on_connect(client, userdata, flags, rc):
         print("Connected successfully! Returned code:", rc)
         client.subscribe("GMMCO/Hub/Tracker/#")
         client.subscribe("GMMCO/Hub/PingRequest")
-        client.subscribe("owntracks/km/#")
+        client.subscribe("owntracks/oc/#")
     else:
         print("Bad connection. Returned code:", rc)
 
 # Connect to normalised database
 def trackerInfoDatabase(tracker_id):
-    conn = sqlite3.connect('GMMCO-Project/trackers.db') #CHANGE THIS DEPENDING ON FILE LOCATION
+    conn = sqlite3.connect('GMMCO/GMMCO-Project/trackers.db') #CHANGE THIS DEPENDING ON FILE LOCATION
     cursor = conn.cursor()
     cursor.execute('''
     SELECT id,name,region_center_lat,region_center_lon, radius
@@ -59,14 +59,14 @@ def reverseGeocode(lat, lon):
     return location.address if location else "Unknown Location"
 
 # Send a warning message if the tracker goes past the radius
-def send_warning_message(tracker_name,longitude,latitude, address):
+def send_warning_message(tracker_name,longitude,latitude):
     update_time = datetime.now().strftime("%d-%m-%Y %H:%M")
     warning_message = {
         'tracker_name': tracker_name,
         'update_time': update_time,
         'longitude': longitude,
         'latitude': latitude,
-        'address': f'Current address = {address}'
+        #'address': f'Current address = {address}'
     }
     client.publish(f"GMMCO/Tracker/{tracker_name}/Warning", json.dumps(warning_message))
     print(f"Sent warning message: {warning_message}")
@@ -90,7 +90,7 @@ def on_message(client, userdata, msg):
             client.publish("GMMCO/Tracker/PingResponse", "Pong")
             print("PingPong response sent")
             return
-        if int((time.time() - startTime)%10) == 0:
+        if int((time.time() - startTime)%1) == 0:
             tracker_id = data.get('tid')
             latitude = data.get('lat')
             longitude = data.get('lon')
@@ -109,11 +109,10 @@ def on_message(client, userdata, msg):
             # Calculate the distance between the current location and home
             distance = haversine(latitude, longitude, tracker_info['region_lat'], tracker_info['region_lon'])
             within_boundaries = distance <= tracker_info['radius']
-
             # Respond if the tracker is outside the radius
             if distance > tracker_info['radius']:
-                address = reverseGeocode(latitude, longitude)
-                send_warning_message(tracker_info['name'],longitude,latitude,address)
+                #address = reverseGeocode(latitude, longitude)
+                send_warning_message(tracker_info['name'],longitude,latitude)
             else:
                 send_home_message(tracker_info['name'])
 

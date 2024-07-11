@@ -19,7 +19,7 @@ def on_message(client, userdata, msg):
     global lock_state
     try:
         topic = msg.topic
-        data = json.loads(msg.payload.decode("utf-8"))
+        data = msg.payload.decode()
         
         if msg.topic == "GMMCO/Hub/PingRequest":
             client.publish("GMMCO/Lock/PingResponse", "Pong")
@@ -42,7 +42,11 @@ def on_message(client, userdata, msg):
     except Exception as e:
         print(f"An error occurred: {e}")
 
+def on_publish(client,userdata,rc):
+    print("Message Sent")
+
 def send_lock_state(lock_state):
+    print("The Current Lock State Is:", lock_state)
     client.publish("GMMCO/Lock/LockState", str(lock_state))
 
 def auto_lock():
@@ -51,10 +55,18 @@ def auto_lock():
         lock_doors()
         print(f"Automatic Door Locks Engaged {current_time}")
 
+def manual_lock_change():
+    global lock_state
+    if lock_state == True:
+        lock_state = False
+    else:
+        lock_state = True
+    send_lock_state(lock_state)
+    
 client = mqtt.Client()
 client.on_connect = on_connect
 client.on_message = on_message
-
+client.on_publish = on_publish
 try:
     # Connect to the MQTT broker
     client.connect("broker.hivemq.com", 1883)
@@ -64,8 +76,6 @@ except Exception as e:
 
 client.loop_start()
 while True:
-    try:
-        print(keyboard.read_key())
-    except Exception as e:
-        print(f"Failed to connect to broker: {e}")
-        exit(1) #exits the program
+    if keyboard.read_key() == "space":
+        manual_lock_change()
+        time.sleep(1)

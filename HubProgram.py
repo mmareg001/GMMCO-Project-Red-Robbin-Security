@@ -6,6 +6,7 @@ import time
 
 # code for creating database tables
 
+
 #conn = sqlite3.connect("GMMCO-Project/hubDatabase")
 #cursor = conn.cursor()
 
@@ -50,15 +51,16 @@ class UserProgram(Program):
         self.Username, self.Password = self.fetchCredentials()
         self.isAuthed = False
     
-    def verifyLogin(self, client, userdata, msg, data):
-        print(data) # decrypts the msg from its encoded state (seperate to the payload decode)
-        data = decryptVar(data)
-        print(data)
-        if self.Password == data: # compares the msg to the password
+    def verifyLogin(self, client, userdata, data):
+        NameData, PassData = UsernamePasswordSplit(data)
+        print(NameData, PassData)
+        print(self.Username,decryptVar(self.Password))
+        if decryptVar(self.Password) == decryptVar(PassData) and self.Username == NameData: # compares the msg to the password
             client.publish("GMMCO/Hub/Verification", True) # sends true if the same
             self.isAuthed = True
         else:
             client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
+        print(self.isAuthed)
 
     def fetchCredentials(self):
         conn = sqlite3.connect("GMMCO-Project/hubDatabase")
@@ -67,43 +69,60 @@ class UserProgram(Program):
         result = cursor.fetchone()
         conn.close()
         if result:
-            return result[0], decryptVar(result[1])  # Using decryptVar instead of cryptocode
+            return result[0], result[1]  # Using decryptVar instead of cryptocode
         else:
             return None, None
 
-    def changePassword(data):
-        if self.Password != data:
-            data = encryptVar(data)
+    def changePassword(self, data):
+        if decryptVar(self.Password) != decryptVar(data):
             conn = sqlite3.connect("GMMCO-Project/hubDatabase")
             cursor = conn.cursor()
-            cursor.execute("UPDATE UserTable SET PASSWORD = ? WHERE PASSWORD = ?", var1 = data, var2 = self.Password)
+            cursor.execute("UPDATE UserTable SET PASSWORD = ? WHERE PASSWORD = ?", (data,self.Password))
             conn.commit()
             conn.close()
             self.Password = data
+            print("Changed Password")
         else:
             return 0 
     
-    def changeUsername(data):
+    def changeUsername(self, data):
         if self.Username != data:
             conn = sqlite3.connect("GMMCO-Project/hubDatabase")
             cursor = conn.cursor()
-            cursor.execute("UPDATE UserTable SET USERNAME = ? WHERE USERNAME = ?", var1 = data, var2 = self.Username)
+            cursor.execute("UPDATE UserTable SET USERNAME = ? WHERE USERNAME = ?", (data,self.Username))
             conn.commit()
             conn.close()
             self.Username = data
+            print("Changed Username")
         else:
             return 0 
 
 # program functions######
+
+def UsernamePasswordSplit(msg):
+    i = 0
+    NameData = ''
+    PassData = ''
+    for letters in msg:
+        if letters.isdigit() != True:
+            NameData += letters
+            i += 1
+        else:
+            break
+    for x in range(i,len(msg)):
+        PassData += msg[x]
+    return NameData,PassData
+
 
 def topicFiltering(client, userdata, msg):
     global tempTimer
     topic = msg.topic # find topic for debugging
     topicSplit = topic.split("/") #splits the topic into a list seperated by /
     data = msg.payload.decode() # decodes the msg
+    print(data)
 
     if topic == "GMMCO/User/Verification": # checks the topic and follows depending on what it is 
-        UserProgramInstance.verifyLogin(client, userdata, msg, data) # runs the verify password function
+        UserProgramInstance.verifyLogin(client, userdata, data) # runs the verify password function
 
     elif topicSplit[-1] == "PingResponse":
         pingResponse(topicSplit[1])
@@ -116,6 +135,7 @@ def topicFiltering(client, userdata, msg):
             tempTimer += 1
 
     elif topicSplit[1] == "Tracker" and topicSplit[-1] == "Warning":
+        data = json.loads(msg.payload.decode())
         trackerWarning(data)
 
     elif topic == "GMMCO/Lock/State": ###
@@ -131,18 +151,25 @@ def topicFiltering(client, userdata, msg):
         userAlarmResponse()
 
     elif topic == "GMMCO/User/Lock":
-        userLock()
+        userLock(data)
 
     elif topic == "GMMCO/User/TrackerMute":
         userTrackerMute()
 
     else:
         print("Unhandled topic:", topic) # prints the topic, this is for debugging
-        print(data)
 
 def trackerWarning(data):
-    print(data)
-    client.publish("GMMCO/Hub/User/TrackerWarning", data)
+    longitude = data.get('longitude')
+    latitude = data.get('latitude')
+    tracker_name = data.get('tracker_name')
+    print(longitude, latitude, tracker_name)
+    locationMessage = {
+        'tracker_name': tracker_name,
+        'longitude':longitude,
+        'latitude':latitude
+    }
+    client.publish("GMMCO/Hub/User/TrackerWarning", json.dumps(locationMessage))
 
 def userLock(data):
     if eval(data) == True:
