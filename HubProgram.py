@@ -63,7 +63,7 @@ class UserProgram(Program):
             client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
 
     def fetchCredentials(self):
-        conn = sqlite3.connect("GMMCO/GMMCO-Project/hubDatabase")
+        conn = sqlite3.connect("hubDatabase")
 
         cursor = conn.cursor()
         cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
@@ -77,7 +77,7 @@ class UserProgram(Program):
     def changePassword(data):
         if self.Password != data:
             data = encryptVar(data)
-            conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+            conn = sqlite3.connect("hubDatabase")
             cursor = conn.cursor()
             cursor.execute("UPDATE UserTable SET PASSWORD = ? WHERE PASSWORD = ?", var1 = data, var2 = self.Password)
             conn.commit()
@@ -88,7 +88,7 @@ class UserProgram(Program):
     
     def changeUsername(data):
         if self.Username != data:
-            conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+            conn = sqlite3.connect("hubDatabase")
             cursor = conn.cursor()
             cursor.execute("UPDATE UserTable SET USERNAME = ? WHERE USERNAME = ?", var1 = data, var2 = self.Username)
             conn.commit()
