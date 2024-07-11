@@ -6,7 +6,8 @@ import time
 
 # code for creating database tables
 
-#conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+
+#conn = sqlite3.connect("GMMCO/GMMCO-Project/hubDatabase")
 #cursor = conn.cursor()
 
 #sql = '''CREATE TABLE UserTable(
@@ -62,7 +63,8 @@ class UserProgram(Program):
             client.publish("GMMCO/Hub/Verification", False) # sends false if not the same
 
     def fetchCredentials(self):
-        conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+        conn = sqlite3.connect("GMMCO/GMMCO-Project/hubDatabase")
+
         cursor = conn.cursor()
         cursor.execute("SELECT USERNAME, PASSWORD FROM UserTable LIMIT 1")
         result = cursor.fetchone()

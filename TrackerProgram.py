@@ -13,13 +13,13 @@ def on_connect(client, userdata, flags, rc):
         print("Connected successfully! Returned code:", rc)
         client.subscribe("GMMCO/Hub/Tracker/#")
         client.subscribe("GMMCO/Hub/PingRequest")
-        client.subscribe("owntracks/km/#")
+        client.subscribe("owntracks/oc/#")
     else:
         print("Bad connection. Returned code:", rc)
 
 # Connect to normalised database
 def trackerInfoDatabase(tracker_id):
-    conn = sqlite3.connect('GMMCO-Project/trackers.db') #CHANGE THIS DEPENDING ON FILE LOCATION
+    conn = sqlite3.connect('GMMCO/GMMCO-Project/trackers.db') #CHANGE THIS DEPENDING ON FILE LOCATION
     cursor = conn.cursor()
     cursor.execute('''
     SELECT id,name,region_center_lat,region_center_lon, radius
