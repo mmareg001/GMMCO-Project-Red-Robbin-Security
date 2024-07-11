@@ -34,13 +34,13 @@ def on_message(client, userdata, msg):              #client method to get messag
     print(f"Received message: {msg.payload.decode()} from topic: {msg.topic}")   #prints received messages
     topic = msg.topic
     if topic == "GMMCO/Hub/PingRequest":
-      print("Hello")
-      client.publish("GMMCO/Alarm/PingResponse")#
+        print("Hello")
+        client.publish("GMMCO/Alarm/PingResponse")#
     elif topic == ("GMMCO/Hub/AlarmResponse"):
-      global userResponse 
-      userResponse = eval(msg.payload.decode()) 
+        global userResponse 
+        userResponse = eval(msg.payload.decode()) 
     else:
-      print("Alarm Topic")
+        print("Alarm Topic")
 
 
 def on_publish(client, userdata, mid):   #callback whenever a message is successfuly published
@@ -61,30 +61,21 @@ def simulate_intruder():
         print("No Intruder Detected")
 
 
-client=mqtt.client()
-client.on_publish = on_publish
-client.on_message = on_mesage
-client.on_connect = on_connect
-client.on_disconnect = on_disconnect
-client.connect("broker.hivemq.com", 1883)
-
-client.loop_start()                     #starts a loop that dispatches callback
-
 def request_response():
-	global response_received
-	response_received = False
-  
-  while True:                                                            #if there is intruder, request response from the hub (function)
-    client.publish("GMMCO/Alarm/IntruderDetected")
-    print("Intruder detected! Requesting response from the hub…")                                    
-		if response_received:	 #if response received, send an alert, sound the alarm (stop after 10 secs) and go back to main loop or do nothing and go back to the main loop
-			if userResponse:
-				alert_user()
-				sound_alarm()
-			break
-		else:                                                      #if NO response received, go back to the request response function and do it several times
-			print("Waiting for response from hub…")
-			time.sleep(3)   #waits 3 seconds until the next loop iteration, does this forever
+    global response_received
+    response_received = False
+
+    while True:                                                            #if there is intruder, request response from the hub (function)
+        client.publish("GMMCO/Alarm/IntruderDetected")
+        print("Intruder detected! Requesting response from the hub…")                                    
+        if response_received:	 #if response received, send an alert, sound the alarm (stop after 10 secs) and go back to main loop or do nothing and go back to the main loop
+            if userResponse:
+                alert_user()
+                sound_alarm()
+            break
+        else:                                                      #if NO response received, go back to the request response function and do it several times
+            print("Waiting for response from hub…")
+        time.sleep(3)   #waits 3 seconds until the next loop iteration, does this forever
 
 
 def alert_user():                                 #alert function
@@ -97,4 +88,15 @@ def sound_alarm():
         playsound('/path/file.mp3')
     except Exception as e:                                      #exception handling to avoid error such an empty file or unsupported format
         print(f"An error occurred: {e}")
+
+client=mqtt.Client()
+client.on_publish = on_publish
+client.on_message = on_message
+client.on_connect = on_connect
+client.on_disconnect = on_disconnect
+client.connect("broker.hivemq.com", 1883)
+
+client.loop_start()                     #starts a loop that dispatches callback
+
+
 
