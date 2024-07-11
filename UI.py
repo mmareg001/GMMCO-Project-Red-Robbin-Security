@@ -239,12 +239,11 @@ class GMMCO(MDApp):
             print(data)
             self.datal = eval(data)
             
-        elif topic == "GMMCO/Hub/TrackerWarning":
-            self.tData = json.loads(data)
-            self.lati = self.tData.get('latitude')
-            self.long = self.tData.get('longitude')
-            print(self.lati)
-            print(self.long)
+        elif topic == "GMMCO/Hub/User/TrackerWarning":
+            data = json.loads(data)
+            self.cLocation = data.get('tracker_name')
+            self.lati = data.get('latitude')
+            self.long = data.get('longitude')
         
         elif topic == "GMMCO/Hub/User/IntruderDetected": # get notification of alarm being triggered
             if eval(data) == True:
@@ -267,6 +266,8 @@ class GMMCO(MDApp):
             self.statusT = self.Connections[4] + ' : ' + 'Connected' if self.Connections[5] == 'True' else self.Connections[4] + ' : ' + 'Not Connected'
             self.statusL = self.Connections[6] + ' : ' + 'Connected' if self.Connections[7] == 'True' else self.Connections[6] + ' : ' + 'Not Connected'
             self.statusU = self.Connections[8] + ' : ' + 'Connected' if self.Connections[9] == 'True' else self.Connections[8] + ' : ' + 'Not Connected'
+        else:
+            print("Unhandled topic:", topic) # prints the topic, this is for debugging
         
 
 #========================================================================================================================================================
