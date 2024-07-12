@@ -56,13 +56,16 @@ class AccountScreen(MDScreen):
 class DetailScreen(MDScreen):
     pass
 
+class AlertScreen(MDScreen):
+    pass
+
 #========================================================================================================================================================
 # ALL APP FUNCTIONS
 
 def login(self): # login/verification function
     vData = self.username + encryptVar(self.password)
     self.client.publish("GMMCO/User/Verification", vData)
-    time.sleep(2)
+    time.sleep(5)
     if self.datal == True:
         self.approot.ids.navlayout._screen_manager.current = 'home'
     pass
@@ -84,37 +87,15 @@ def unlock(self): # remote unlocking function
     pass
 
 def alert(self): # alarm response function
-    MDDialog(
-        MDDialogHeadlineText(
-            text="Alarm Triggered",
-            halign="left",
-        ),
-        MDDialogSupportingText(
-            text="What do you want to do?",
-            halign="left",
-        ),
-        MDDialogButtonContainer(
-            Widget(),
-            MDButton(
-                MDButtonText(text="Disarm"),
-                style="outlined",
-                on_release= self.AlarmDisarm,
-            ),
-            MDButton(
-                MDButtonText(text="Alert"),
-                style="outlined",
-                on_release= self.alarmResponse,
-            ),
-            spacing="8dp",
-            
-        ),
-    ).open()
+    self.approot.ids.navlayout._screen_manager.current = 'alert'
 
 def alarmResponse(self):
     self.client.publish('GMMCO/User/AlarmResponse', 'True')
+    self.response = 'Authorities Alerted'
 
 def alarmDisarm(self):
     self.client.publish('GMMCO/User/AlarmResponse', 'False')
+    self.response = 'Disarmed'
 
 def closeDialog(self, instance):
     self.dialog = None
@@ -156,6 +137,7 @@ class GMMCO(MDApp):
     dialog = None
     newUsername = StringProperty('')
     newPassword = StringProperty('')
+    response = StringProperty('')
 
 #========================================================================================================================================================
 # MQTT FUNCTIONS
@@ -178,7 +160,6 @@ class GMMCO(MDApp):
         data = msg.payload.decode()
         print(data)
         if topic == "GMMCO/Hub/Verification": # user verification
-            print(data)
             self.datal = eval(data)
             
         elif topic == "GMMCO/Hub/User/TrackerWarning":
@@ -188,8 +169,8 @@ class GMMCO(MDApp):
             self.long = data.get('longitude')
         
         elif topic == "GMMCO/Hub/User/IntruderDetected": # get notification of alarm being triggered
-            if eval(data) == True:
-                self.alert()
+            self.intruder = data
+            self.alert()
             
         elif topic == "GMMCO/Hub/User/LockState":
             self.lockState = 'Locked' if eval(data) == True else 'Unlocked'
@@ -208,6 +189,7 @@ class GMMCO(MDApp):
             self.statusT = self.Connections[4] + ' : ' + 'Connected' if self.Connections[5] == 'True' else self.Connections[4] + ' : ' + 'Not Connected'
             self.statusL = self.Connections[6] + ' : ' + 'Connected' if self.Connections[7] == 'True' else self.Connections[6] + ' : ' + 'Not Connected'
             self.statusU = self.Connections[8] + ' : ' + 'Connected' if self.Connections[9] == 'True' else self.Connections[8] + ' : ' + 'Not Connected'
+        
         else:
             print("Unhandled topic:", topic) # prints the topic, this is for debugging
         
@@ -233,12 +215,11 @@ class GMMCO(MDApp):
         #partial definitions of all app functions
         self.sm = MDScreenManager()
         self.theme_cls.theme_style = 'Dark'
-        self.theme_cls.theme_palette = 'BlueGray'
+        self.theme_cls.primary_palette = 'Steelblue'
         self.login = partial(login, self)
         self.clear = partial(clear, self)
         self.update = partial(update, self)
         self.alert = partial(alert, self)
-        #self.trackLoc = partial(trackLoc, self)
         self.player = partial(player, self)
         self.lock = partial(lock, self)
         self.unlock = partial(unlock, self)
