@@ -128,11 +128,7 @@ def topicFiltering(client, userdata, msg): # Function for filtering through mess
         pingResponse(topicSplit[1]) # Function which handles ping responses
 
     elif topic == "GMMCO/Alarm/IntruderDetected":
-        if tempTimer == 5: 
             client.publish("GMMCO/Hub/User/IntruderDetected", "True") # Publishes alarm notification to user
-            tempTimer = 0
-        else:
-            tempTimer += 1
 
     elif topicSplit[1] == "Tracker" and topicSplit[-1] == "Warning":
         data = json.loads(msg.payload.decode()) # Decodes msg and formats it in json
@@ -209,9 +205,6 @@ client = mqtt.Client() # Creats instance of MQTT Client
 client.on_connect = on_connect # Assign on_connect callback
 client.on_publish = on_publish # Assign on_publish callback
 client.on_message = on_message # Assign on_message 
-
-global tempTimer
-tempTimer = 0 # temp
 
 UserProgramInstance = UserProgram() # Creates user Program instance
 CameraProgram = Program() # Creates camera program instance
