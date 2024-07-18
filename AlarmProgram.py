@@ -62,8 +62,9 @@ def simulate_intruder():
     global intruder_detected
 
     while True:
-        var = random.randint(1, 10)
-        if var == 3:
+        var = random.randint(1, 50)
+        if var == 47:
+>>>>>>> main
             intruder_detected = True
             request_response()
             break                       #exit loop once intruder is detected 
@@ -106,7 +107,8 @@ def sound_alarm():
         except Exception as e:                                      #exception handling to avoid error such as an empty file or unsupported format
             print(f"An error occurred: {e}")
         elapsed_time = time.time() - start_time
-        if elapsed_time >= 10:    #if 5 minutes pass and the user hasn't manually stopped the alarm then it stops on its own
+
+        if elapsed_time >= 300:    #if 5 minutes pass and the user hasn't manually stopped the alarm then it stops on its own
             stop_alarm()     
 
 def start_alarm():
