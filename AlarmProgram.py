@@ -62,8 +62,10 @@ def simulate_intruder():
     global intruder_detected
 
     while True:
-        var = random.randint(1, 100)
+        var = random.randint(1, 50)
         if var == 47:
+
+
             intruder_detected = True
             request_response()
             break                       #exit loop once intruder is detected 
@@ -106,6 +108,7 @@ def sound_alarm():
         except Exception as e:                                      #exception handling to avoid error such as an empty file or unsupported format
             print(f"An error occurred: {e}")
         elapsed_time = time.time() - start_time
+
         if elapsed_time >= 300:    #if 5 minutes pass and the user hasn't manually stopped the alarm then it stops on its own
             stop_alarm()     
 
@@ -129,4 +132,6 @@ client.connect("broker.hivemq.com", 1883)
 client.loop_start()  # starts a loop that dispatches callback
 #calling all the alarm program functions
 
-simulate_intruder()
+while True:
+    simulate_intruder()
+
