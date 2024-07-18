@@ -8,14 +8,32 @@ logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %
 
 
 
-#conn = sqlite3.connect("GMMCO-Project/hubDatabase")
-#cursor = conn.cursor()
+conn = sqlite3.connect("GMMCO-Project/hubDatabase")
+cursor = conn.cursor()
 
-#sql = '''CREATE TABLE UserTable(
-#    USERNAME CHAR(30) NOT NULL,
-#    PASSWORD CHAR(60) NOT NULL
-#)'''
-#cursor.execute(sql)
+cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='UserTable';")
+table_exists = cursor.fetchone()
+
+# If the table does not exist, create it and insert the admin user
+if not table_exists:
+    create_table_sql = '''
+    CREATE TABLE IF NOT EXISTS UserTable (
+        USERNAME CHAR(30) NOT NULL,
+        PASSWORD CHAR(60) NOT NULL
+    )
+    '''
+    cursor.execute(create_table_sql)
+
+    insert_user_sql = '''
+    INSERT INTO UserTable (USERNAME, PASSWORD) VALUES ("admin", "44)G$3G94")
+    '''
+    cursor.execute(insert_user_sql)
+
+    # Commit the changes
+    conn.commit()
+
+# Close the connection
+conn.close()
 
 # MQTT Methods
 
