@@ -97,9 +97,6 @@ def alarmDisarm(self):
     self.client.publish('GMMCO/User/AlarmResponse', 'False')
     self.response = 'Disarmed'
 
-def closeDialog(self, instance):
-    self.dialog = None
-
 def changeUsername(self):
     newUser = self.newUsername
     self.client.publish('GMMCO/User/ChangeUsername', newUser)
@@ -108,13 +105,6 @@ def changeUsername(self):
 def changePassword(self):
     newPass = encryptVar(self.newPassword)
     self.client.publish('GMMCO/User/ChangePassword', newPass)
-    pass
-
-
-def player(self):
-    videoplayer = VideoPlayer(source = '')
-    videoplayer.state = 'play'
-    videoplayer.options = {'eos': 'loop'}
     pass
 
 #========================================================================================================================================================
@@ -220,14 +210,12 @@ class GMMCO(MDApp):
         self.clear = partial(clear, self)
         self.update = partial(update, self)
         self.alert = partial(alert, self)
-        self.player = partial(player, self)
         self.lock = partial(lock, self)
         self.unlock = partial(unlock, self)
         self.changeUsername = partial(changeUsername, self)
         self.changePassword = partial(changePassword, self)
         self.alarmResponse = partial(alarmResponse, self)
         self.alarmDisarm = partial(alarmDisarm, self)
-        self.closeDialog = partial(closeDialog, self)
 
         return Builder.load_file('GMMCO/GMMCO-Project/UX.kv')
     
