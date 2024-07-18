@@ -34,7 +34,7 @@ def on_connect(client, userdata, flags, rc): # Callback function for Client conn
         logging.info("Bad connection, returned code =", rc) #Logs connection status
 
 def on_message(client, userdata, msg): # Callback function for Client recieving messages
-    logging.info("Message received")
+    logging.info("Message received TOPIC:", msg.topic)
     topicFiltering(client, userdata, msg) # Function to filter recieved msgs/topics
     
 def on_publish(client,userdata,rc): # Callback function for Client publishing messages
