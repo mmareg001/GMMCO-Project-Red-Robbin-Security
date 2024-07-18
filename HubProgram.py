@@ -167,7 +167,7 @@ def topicFiltering(client, userdata, msg): # Function for filtering through mess
     elif topic == "GMMCO/User/Lock":
         userLock(data)
 
-    elif topic == "GMMCO/User/TrackerMute":
+    elif topic == "GMMCO/User/TrackerMute": # Not a feature currently added
         userTrackerMute()
 
     else:
