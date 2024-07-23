@@ -157,7 +157,7 @@ def topicFiltering(client, userdata, msg): # Function for filtering through mess
 
     elif topic == "GMMCO/User/ChangePassword": 
         UserProgramInstance.changePassword(data)
-    8
+        
     elif topic == "GMMCO/User/ChangeUsername": 
         UserProgramInstance.changeUsername(data)
 
