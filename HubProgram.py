@@ -52,7 +52,7 @@ def on_connect(client, userdata, flags, rc): # Callback function for Client conn
         logging.info("Bad connection, returned code =", rc) #Logs connection status
 
 def on_message(client, userdata, msg): # Callback function for Client recieving messages
-    logging.info("Message received TOPIC:", msg.topic)
+    logging.info("Message received TOPIC: %s", msg.topic)
     topicFiltering(client, userdata, msg) # Function to filter recieved msgs/topics
     
 def on_publish(client,userdata,rc): # Callback function for Client publishing messages
@@ -171,7 +171,7 @@ def topicFiltering(client, userdata, msg): # Function for filtering through mess
         userTrackerMute()
 
     else:
-        logging.info("Unhandled topic:", topic) # Logs the topic that has no filter
+        logging.info("Unhandled topic: %s", topic) # Logs the topic that has no filter
 
 def trackerWarning(data): # Function for the tracker warning
 
