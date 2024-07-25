@@ -163,7 +163,7 @@ class GMMCO(MDApp):
             self.alert()
             
         elif topic == "GMMCO/Hub/User/LockState":
-            self.lockState = str(data)
+            self.lockState = 'Locked' if data == 'True' else 'Unlocked'
         
         elif topic == "GMMCO/Hub/PingRequest": # ping the hub to indicate app is running
             self.client.publish("GMMCO/User/PingResponse", 2)
