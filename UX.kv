@@ -315,11 +315,11 @@ MDScreen:
                             lat: app.lati
                             lon: app.long
 
-                        MDLabel:
-                            text: app.cLocation
-                            color: (0,0,0,1)
-                            halign: 'right'
+                        MDChip:
+                            halign: 'center'
                             valign: 'bottom'
+                            MDChipText:
+                                text: app.cLocation
 
                         
 
@@ -506,7 +506,7 @@ MDScreen:
                                 on_release: nav_drawer.set_state('toggle')
                         
                         MDTopAppBarTitle:
-                            text: 'About'
+                            text: 'Connections'
                             pos_hint: {'center_x': .5}
                             bold: True
 
@@ -601,7 +601,7 @@ MDScreen:
                                 on_release: nav_drawer.set_state('toggle')
                         
                         MDTopAppBarTitle:
-                            text: 'About'
+                            text: 'Account'
                             pos_hint: {'center_x': .5}
                             bold: True
 
@@ -716,24 +716,134 @@ MDScreen:
                             spacing: '25dp'
                             orientation: 'vertical'
 
+                            MDLabel:
+                                markup: True
+                                text:'Change Credentials'
+                                font_size: '150'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 15
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                bold: True
+
+                            MDTextField:
+                                id: username
+                                size_hint_x: None
+                                height: '50dp'
+                                width: '250dp'
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                on_text: app.newUsername = self.text
+                                MDTextFieldHintText:
+                                    text: 'username'
+                                MDTextFieldLeadingIcon:
+                                    icon: 'account'
+
+
                             MDButton:
                                 style: 'elevated'
                                 pos_hint:{'center_x': .5}
-                                on_release: app.usernameBox() 
-      
-
+                                on_release: app.changeUsername() 
                                 MDButtonText:
                                     text: 'Change Username'
                                     font_size: '15dp'
                                     
+                            MDTextField:
+                                id: password
+                                size_hint_x: None
+                                height: '50dp'
+                                width: '250dp'
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                password: True
+                                on_text: app.newPassword = self.text
+                                MDTextFieldHintText:
+                                    text: 'password'
+                                MDTextFieldLeadingIcon:
+                                    icon: 'lock'
+                                MDTextFieldTrailingIcon:
+                                    icon: 'eye-off'
+
+
                             MDButton:
                                 style: 'elevated'
                                 pos_hint:{'center_x': .5}
-                                on_release: app.passwordBox()
+                                on_release: app.changePassword()
                                 MDButtonText:
                                     text: 'Change Password'
                                     font_size: '15dp'
                         
+            AlertScreen:
+                name: 'alert'
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDTopAppBar:
+                        type: 'small'
+                        title: "alert"
+                        elevation: 10
+                        pos_hint: {'top': 1,'center_x': .5}
+
+                        MDTopAppBarLeadingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'menu'
+                                on_release: nav_drawer.set_state('toggle')
+                        
+                        MDTopAppBarTitle:
+                            text: 'Alert'
+                            pos_hint: {'center_x': .5}
+                            bold: True
+                            text_color: 1, 0, 0, 1
+
+                        MDTopAppBarTrailingButtonContainer:
+                            MDActionTopAppBarButton:
+                                icon: 'account-circle'
+                                on_release: screen_manager.current = 'account'
+                    MDGridLayout:
+                        size_hint_y: .75
+                        cols: 1
+                        padding: '15dp','15dp','15dp','15dp'
+                        spacing: '15dp'
+                        pos_hint:{'center_x': .5, 'center_y': .5}
+                        MDCard:
+                            size_hint: None, None
+                            size: '400dp', '450dp'
+                            pos_hint:{'center_x': .5, 'center_y': .5}
+                            elevetion: 10
+                            padding: '25dp','25dp','25dp','25dp'
+                            spacing: '25dp'
+                            orientation: 'vertical'
+                            MDLabel:
+                                text: 'Alarm'
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 10
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                                bold: True
+                                text_color: 1,0,0,1
+
+                            MDLabel:
+                                text:app.response
+                                on_text:
+                                font_size: '120dp'
+                                halign: 'center'
+                                size_hint_y: None
+                                padding: 10
+                                pos_hint:{'center_x': .5, 'center_y': .5}
+                            
+                            MDButton:
+                                style: 'elevated'
+                                pos_hint:{'center_x': .5}
+                                on_release: app.alarmResponse()
+                                MDButtonText:
+                                    text: 'Alert'
+                                    font_size: '15dp'
+                            MDButton:
+                                style: 'elevated'
+                                pos_hint:{'center_x': .5}
+                                on_release: app.alarmDisarm()
+                                MDButtonText:
+                                    text: 'Disarm'
+                                    font_size: '15dp'
+
 
     MDNavigationDrawer:
         id:nav_drawer

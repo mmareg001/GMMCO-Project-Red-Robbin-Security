@@ -13,7 +13,7 @@ def on_connect(client, userdata, flags, rc):
         print("Connected successfully! Returned code:", rc)
         client.subscribe("GMMCO/Hub/Tracker/#")
         client.subscribe("GMMCO/Hub/PingRequest")
-        client.subscribe("owntracks/oc/#")
+        client.subscribe("owntracks/km/#")
     else:
         print("Bad connection. Returned code:", rc)
 

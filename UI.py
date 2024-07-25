@@ -56,142 +56,55 @@ class AccountScreen(MDScreen):
 class DetailScreen(MDScreen):
     pass
 
+class AlertScreen(MDScreen):
+    pass
+
 #========================================================================================================================================================
 # ALL APP FUNCTIONS
 
 def login(self): # login/verification function
-    vData = encryptVar(self.password)
+    vData = self.username + encryptVar(self.password)
     self.client.publish("GMMCO/User/Verification", vData)
     time.sleep(5)
     if self.datal == True:
         self.approot.ids.navlayout._screen_manager.current = 'home'
     pass
-def clear(self): # text field clearing function
+def clear(self): # text field clearing function for login screen
     self.username = ''
     self.password = ''
     pass
 
-def update(self, text): # text field editing function
+def update(self, text): # text field editing function allows values to be stored and sent out
     self.username = text
     
 
 def lock(self): # remote locking function
-    if self.lockState == 'Unlocked':
-        self.client.publish("GMMCO/User/Lock", True)
-    else:
-        MDSnackbar(MDSnackbarText(text='Already Locked'))
+    self.client.publish("GMMCO/User/Lock", 'True')
     pass
 
 def unlock(self): # remote unlocking function
-    if self.lockState == 'Locked':
-        self.client.publish("GMMCO/User/Lock", False)
-    else:
-        MDSnackbar(MDSnackbarText(text='Already Unlocked'))
+    self.client.publish("GMMCO/User/Lock", 'False')
     pass
 
 def alert(self): # alarm response function
-    MDDialog(
-        MDDialogHeadlineText(
-            text="Alarm Triggered",
-            halign="left",
-        ),
-        MDDialogSupportingText(
-            text="What do you want to do?",
-            halign="left",
-        ),
-        MDDialogButtonContainer(
-            Widget(),
-            MDButton(
-                MDButtonText(text="Disarm"),
-                style="outlined",
-                on_release= lambda x: self.dialog.dismiss(),
-            ),
-            MDButton(
-                MDButtonText(text="Alert"),
-                style="outlined",
-                on_release= lambda x: self.dialog.dismiss(),
-            ),
-            spacing="8dp",
-            
-        ),
-    ).open()
+    self.approot.ids.navlayout._screen_manager.current = 'alert'
 
-def usernameBox(self):
-    MDDialog(       
-        MDDialogHeadlineText(
-            text="Enter new username",
-            halign="left",
-        ),
-        MDDialogContentContainer(
-            MDTextField(
-                MDTextFieldHintText(
-                    text = 'new username'
-                ),
-            ),
-        ),
-        MDDialogButtonContainer(
-            Widget(),
-            MDButton(
-                MDButtonText(text = 'Change'),
-                style = 'outlined',
-                on_release = self.changeUsername,
-            ),
-            MDButton(
-                MDButtonText(text = 'Close'),
-                style = 'outlined',
-                on_release = self.closeDialog,
-            ),
-        ),   
-    ).open()
+def alarmResponse(self):
+    self.client.publish('GMMCO/User/AlarmResponse', 'True')
+    self.response = 'Authorities Alerted'
 
-def passwordBox(self):
-    MDDialog(   
-        MDDialogHeadlineText(
-            text="Enter new password",
-            halign="left",
-        ),
-        MDDialogContentContainer(
-            MDTextField(
-                MDTextFieldHintText(
-                    text = 'new password',
-                    on_text = self.text,
-                ),
-            ),
-        ),
-        MDDialogButtonContainer(
-            Widget(),
-            MDButton(
-                MDButtonText(text = 'Change'),
-                style = 'outlined',
-                on_release = self.changePassword,
-            ),
-            MDButton(
-                MDButtonText(text = 'Close'),
-                style = 'outlined',
-                on_release = self.closeDialog,
-            ),
-        ),  
-    ).open()
+def alarmDisarm(self):
+    self.client.publish('GMMCO/User/AlarmResponse', 'False')
+    self.response = 'Disarmed'
 
-def getUsername(self, *args):
+def changeUsername(self):
+    newUser = self.newUsername
+    self.client.publish('GMMCO/User/ChangeUsername', newUser)
     pass
 
-def changeUsername(self, instance):
-    user_input = self.dialog.content_cls.text
-    print("User input:", user_input)
-    self.close_dialog()
-    pass
-
-def changePassword(self, instance):
-    pass
-
-def closeDialog(self, instance):
-    self.dialog = None
-
-def player(self):
-    videoplayer = VideoPlayer(source = '')
-    videoplayer.state = 'play'
-    videoplayer.options = {'eos': 'loop'}
+def changePassword(self):
+    newPass = encryptVar(self.newPassword)
+    self.client.publish('GMMCO/User/ChangePassword', newPass)
     pass
 
 #========================================================================================================================================================
@@ -214,11 +127,12 @@ class GMMCO(MDApp):
     dialog = None
     newUsername = StringProperty('')
     newPassword = StringProperty('')
+    response = StringProperty('')
 
 #========================================================================================================================================================
 # MQTT FUNCTIONS
 
-    def on_connect(self, client, userdata, flags, rc): # method to connect and aheck connection
+    def on_connect(self, client, userdata, flags, rc): # method to connect and check connection
         if rc == 0:
             self.client.connect_flag = True
             self.client.subscribe('GMMCO/Hub/#')
@@ -236,21 +150,20 @@ class GMMCO(MDApp):
         data = msg.payload.decode()
         print(data)
         if topic == "GMMCO/Hub/Verification": # user verification
-            print(data)
             self.datal = eval(data)
             
         elif topic == "GMMCO/Hub/User/TrackerWarning":
             data = json.loads(data)
-            self.cLocation = data.get('tracker_name')
+            self.cLocation = 'Tracker Name: ' + data.get('tracker_name')
             self.lati = data.get('latitude')
             self.long = data.get('longitude')
         
         elif topic == "GMMCO/Hub/User/IntruderDetected": # get notification of alarm being triggered
-            if eval(data) == True:
-                self.alert()
+            self.intruder = data
+            self.alert()
             
         elif topic == "GMMCO/Hub/User/LockState":
-            self.lockState = 'Locked' if eval(data) == True else 'Unlocked'
+            self.lockState = str(data)
         
         elif topic == "GMMCO/Hub/PingRequest": # ping the hub to indicate app is running
             self.client.publish("GMMCO/User/PingResponse", 2)
@@ -266,6 +179,7 @@ class GMMCO(MDApp):
             self.statusT = self.Connections[4] + ' : ' + 'Connected' if self.Connections[5] == 'True' else self.Connections[4] + ' : ' + 'Not Connected'
             self.statusL = self.Connections[6] + ' : ' + 'Connected' if self.Connections[7] == 'True' else self.Connections[6] + ' : ' + 'Not Connected'
             self.statusU = self.Connections[8] + ' : ' + 'Connected' if self.Connections[9] == 'True' else self.Connections[8] + ' : ' + 'Not Connected'
+        
         else:
             print("Unhandled topic:", topic) # prints the topic, this is for debugging
         
@@ -291,20 +205,17 @@ class GMMCO(MDApp):
         #partial definitions of all app functions
         self.sm = MDScreenManager()
         self.theme_cls.theme_style = 'Dark'
-        self.theme_cls.theme_palette = 'BlueGray'
+        self.theme_cls.primary_palette = 'Steelblue'
         self.login = partial(login, self)
         self.clear = partial(clear, self)
         self.update = partial(update, self)
         self.alert = partial(alert, self)
-        #self.trackLoc = partial(trackLoc, self)
-        self.player = partial(player, self)
         self.lock = partial(lock, self)
         self.unlock = partial(unlock, self)
         self.changeUsername = partial(changeUsername, self)
         self.changePassword = partial(changePassword, self)
-        self.usernameBox = partial(usernameBox, self)
-        self.passwordBox = partial(passwordBox, self)
-        self.closeDialog = partial(closeDialog, self)
+        self.alarmResponse = partial(alarmResponse, self)
+        self.alarmDisarm = partial(alarmDisarm, self)
 
         return Builder.load_file('GMMCO/GMMCO-Project/UX.kv')
     

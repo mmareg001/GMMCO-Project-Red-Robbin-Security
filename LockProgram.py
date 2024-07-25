@@ -20,6 +20,7 @@ def on_message(client, userdata, msg):
     try:
         topic = msg.topic
         data = msg.payload.decode()
+
         
         if msg.topic == "GMMCO/Hub/PingRequest":
             client.publish("GMMCO/Lock/PingResponse", "Pong")
