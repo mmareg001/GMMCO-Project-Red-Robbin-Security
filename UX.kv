@@ -315,11 +315,11 @@ MDScreen:
                             lat: app.lati
                             lon: app.long
 
-                        MDLabel:
-                            text: app.cLocation
-                            color: (0,0,0,1)
-                            halign: 'right'
+                        MDChip:
+                            halign: 'center'
                             valign: 'bottom'
+                            MDChipText:
+                                text: app.cLocation
 
                         
 
@@ -468,8 +468,7 @@ MDScreen:
                                 bold: True
 
                             MDLabel:
-                                text:app.lockState
-                                on_text:
+                                text: app.lockState
                                 font_size: '120dp'
                                 halign: 'center'
                                 size_hint_y: None
@@ -507,7 +506,7 @@ MDScreen:
                                 on_release: nav_drawer.set_state('toggle')
                         
                         MDTopAppBarTitle:
-                            text: 'About'
+                            text: 'Connections'
                             pos_hint: {'center_x': .5}
                             bold: True
 
@@ -602,7 +601,7 @@ MDScreen:
                                 on_release: nav_drawer.set_state('toggle')
                         
                         MDTopAppBarTitle:
-                            text: 'About'
+                            text: 'Account'
                             pos_hint: {'center_x': .5}
                             bold: True
 
@@ -835,7 +834,7 @@ MDScreen:
                                 pos_hint:{'center_x': .5}
                                 on_release: app.alarmResponse()
                                 MDButtonText:
-                                    text: 'Alert Authorities'
+                                    text: 'Alert'
                                     font_size: '15dp'
                             MDButton:
                                 style: 'elevated'

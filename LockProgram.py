@@ -19,11 +19,8 @@ def on_message(client, userdata, msg):
     global lock_state
     try:
         topic = msg.topic
-<<<<<<< HEAD
-        data = msg.payload.decode
-=======
         data = msg.payload.decode()
->>>>>>> main
+
         
         if msg.topic == "GMMCO/Hub/PingRequest":
             client.publish("GMMCO/Lock/PingResponse", "Pong")

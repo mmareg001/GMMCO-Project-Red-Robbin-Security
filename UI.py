@@ -132,7 +132,7 @@ class GMMCO(MDApp):
 #========================================================================================================================================================
 # MQTT FUNCTIONS
 
-    def on_connect(self, client, userdata, flags, rc): # method to connect and aheck connection
+    def on_connect(self, client, userdata, flags, rc): # method to connect and check connection
         if rc == 0:
             self.client.connect_flag = True
             self.client.subscribe('GMMCO/Hub/#')
@@ -154,7 +154,7 @@ class GMMCO(MDApp):
             
         elif topic == "GMMCO/Hub/User/TrackerWarning":
             data = json.loads(data)
-            self.cLocation = data.get('tracker_name')
+            self.cLocation = 'Tracker Name: ' + data.get('tracker_name')
             self.lati = data.get('latitude')
             self.long = data.get('longitude')
         
@@ -163,7 +163,7 @@ class GMMCO(MDApp):
             self.alert()
             
         elif topic == "GMMCO/Hub/User/LockState":
-            self.lockState = 'Locked' if eval(data) == True else 'Unlocked'
+            self.lockState = str(data)
         
         elif topic == "GMMCO/Hub/PingRequest": # ping the hub to indicate app is running
             self.client.publish("GMMCO/User/PingResponse", 2)
