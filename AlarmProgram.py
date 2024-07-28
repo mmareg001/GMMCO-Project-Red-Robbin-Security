@@ -15,6 +15,7 @@ def on_connect(client, userdata, flags, rc):
         print("Connected with result code " + str(rc))
         client.subscribe("GMMCO/Hub/Alarm/#")  #subscribe to the hub program and all the alarm topics
         client.subscribe("GMMCO/Hub/PingRequest") #subscibe to request and receive messages from the hub
+        client.subscribe("GMMCO/Hub/AlarmResponse")
 
     else:
         print("Bad connection, returned code = ", rc) #if connection failed
@@ -38,8 +39,14 @@ def on_message(client, userdata, msg):              #client method to get messag
         print("Hello")
         client.publish("GMMCO/Alarm/PingResponse")             #send response to the hub
     elif topic == "GMMCO/Hub/AlarmResponse":                    #request response from the hub on how the user would like to handle the sitatuion when an intruder is detected
-        userResponse = eval(msg.payload.decode()) 
+        data = msg.payload.decode()
         response_received = True
+        if data == "True":
+            start_alarm()
+            alert_user()
+            sound_alarm()
+        else:
+            print("Disarmed")
     elif topic == "GMMCO/Hub/AlarmControl":                     #allows the user to start and stop the alarm on their own
         command = msg.payload.decode()
         if command == "start":
@@ -62,7 +69,7 @@ def simulate_intruder():
     global intruder_detected
 
     while True:
-        var = random.randint(1, 50)
+        var = random.randint(47, 50)
         if var == 47:
 
 
@@ -77,22 +84,20 @@ def simulate_intruder():
 def request_response():
     global response_received, userResponse, alarm_running
     response_received = False
-
     for x in range(5):  # if there is intruder, request response from the hub 
+        startTime = time.time()
         client.publish("GMMCO/Alarm/IntruderDetected", True)
         print("Intruder detected! Requesting response from the hub…")
         if response_received:  # if response received, send an alert, sound the alarm (stop after 10 secs) and go back to main loop or do nothing and go back to the main loop
-            if userResponse:    #response from the user on how to deal with the situation
-                start_alarm()
-                alert_user()
-                sound_alarm()
-            return 0          #if there iw no response after 5 messages have been sent then start the alarm automatically
+            return 0#if there iw no response after 5 messages have been sent then start the alarm automatically
         else:  # if NO response received, go back to the request response function and do it several times
             print("Waiting for response from the hub…")
-            time.sleep(3)  # waits 3 seconds until the next loop iteration, does this forever
+            while time.time() - startTime < 3: # waits 3 seconds until the next loop iteration, does this forever
+                continue
     start_alarm()
     alert_user()
     sound_alarm()
+
 
 #alert function
 def alert_user():  
@@ -134,4 +139,3 @@ client.loop_start()  # starts a loop that dispatches callback
 
 while True:
     simulate_intruder()
-

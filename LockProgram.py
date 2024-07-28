@@ -1,4 +1,4 @@
-import paho.mqtt.client as mqtt    
+  import paho.mqtt.client as mqtt
 import json                      
 from datetime import datetime, time
 import time
@@ -17,6 +17,7 @@ def on_connect(client, userdata, flags, rc):
 
 def on_message(client, userdata, msg):
     global lock_state
+    print("Message Recieved TOPIC:", msg.topic)
     try:
         topic = msg.topic
         data = msg.payload.decode()
@@ -29,10 +30,10 @@ def on_message(client, userdata, msg):
                         
         if msg.topic == "GMMCO/Hub/Lock":
             if data == "True":
-                lock_state = True
+                lock_state = "True"
                 send_lock_state(lock_state)
             else:
-                lock_state = False
+                lock_state = "False"
                 send_lock_state(lock_state)
         
         else:
@@ -48,7 +49,7 @@ def on_publish(client,userdata,rc):
 
 def send_lock_state(lock_state):
     print("The Current Lock State Is:", lock_state)
-    client.publish("GMMCO/Lock/LockState", str(lock_state))
+    client.publish("GMMCO/Lock/State", lock_state)
 
 def auto_lock():
     current_time = datetime.now().time()

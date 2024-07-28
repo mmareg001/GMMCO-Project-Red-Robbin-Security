@@ -146,7 +146,7 @@ class GMMCO(MDApp):
 
     def on_message(self, client, userdata, msg): # method to be ran when a message is recieved
         topic = msg.topic
-        print("Message Recieved")
+        print("Message Recieved TOPIC:", msg.topic)
         data = msg.payload.decode()
         print(data)
         if topic == "GMMCO/Hub/Verification": # user verification
@@ -217,7 +217,7 @@ class GMMCO(MDApp):
         self.alarmResponse = partial(alarmResponse, self)
         self.alarmDisarm = partial(alarmDisarm, self)
 
-        return Builder.load_file('GMMCO/GMMCO-Project/UX.kv')
+        return Builder.load_file('UX.kv')
     
     
 
