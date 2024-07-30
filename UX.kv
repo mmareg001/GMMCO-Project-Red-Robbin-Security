@@ -126,7 +126,7 @@ MDScreen:
                         
                     MDGridLayout:
                         size_hint_y: .75
-                        cols: 2
+                        cols: 3
                         padding: '15dp','15dp','15dp','15dp'
                         spacing: '15dp'
                         pos_hint:{'center_x': .5, 'center_y': .5}
@@ -170,6 +170,26 @@ MDScreen:
                                     color: 'gray'
                                     pos: '12dp', '12dp'
                         
+                        MDCard:
+                            padding: '4dp'
+                            size_hint: None, None
+                            size: '200dp','200dp'
+                            pos_hint: {'top':1, 'right':1}
+                            style: 'elevated'
+                            on_release: screen_manager.current = 'alert'
+                            MDRelativeLayout:
+                                MDIconButton:
+                                    icon: 'bell'
+                                    font_size: '200dp'
+                                    pos_hint:{'center_x': .5, 'center_y': .5}
+                                    on_release: screen_manager.current = 'alert'
+                                
+                                MDLabel:
+                                    text: 'Alarm'
+                                    adaptive_size: True
+                                    color: 'gray'
+                                    pos: '12dp', '12dp'
+
                         MDCard:
                             padding: '4dp'
                             size_hint: None, None
